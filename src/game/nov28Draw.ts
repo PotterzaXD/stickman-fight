@@ -178,7 +178,7 @@ export function airBody(ctx: Ctx, kind: string, d: number, time: number, wreck: 
     brick(ctx, -20, -3, 22, 5, P('#3cb054'), 3);
     brick(ctx, 8, -9, 7, 16, P('#b8652e'));
     brick(ctx, 15, -9, 7, 16, P('#8d5a3b'));
-    if (!wreck) legoPilot(ctx, -6, -3, 0.72, '#ffd600', '#e53935', false, flash);
+    if (!wreck) legoPilot(ctx, -6, -3, 0.72, '#e53935', '#43a047', false, flash);
     // The gun on the back: a round black base and a stick with a ball on the end.
     ctx.fillStyle = P('#263238');
     ctx.strokeStyle = OUT;
@@ -301,7 +301,7 @@ export function drawNov28Helper(ctx: Ctx, c: Cat, time: number): boolean {
       if (c.alive) drawAir(ctx, c, time);
       return true;
     case 'pilotmini':
-      if (c.alive) legoPilotOnFoot(ctx, c, '#ffd600', '#e53935', false, 'decoy');
+      if (c.alive) legoPilotOnFoot(ctx, c, '#e53935', '#43a047', false, 'decoy');
       return true;
     case 'pilotred':
       if (c.alive) legoPilotOnFoot(ctx, c, '#cfd8dc', '#6d4c41', false, null);

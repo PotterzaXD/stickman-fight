@@ -6,7 +6,7 @@ import { OUTBREAK } from '../game/outbreak';
 import { OUTBREAK_MAP } from '../game/maps';
 import { INFECTION_MAP } from '../game/infection';
 import { TOME_MAP } from '../game/phyl';
-import { phylOpen } from '../achievements';
+import { phylOpen, skyjetOpen } from '../achievements';
 import { cleanName, save } from '../save';
 import { MASCOT_WEAPONS, isSummonCard } from '../game/weapons';
 
@@ -21,7 +21,7 @@ const randomPick = (owned: string[]) => {
 import { HATS, hatExists, resolveHat } from '../game/hats';
 import type { Snapshot } from './snapshot';
 
-export const PROTO = 22;
+export const PROTO = 23;
 export const MIN_ROOM = 2;
 export const MAX_ROOM = 30;
 export const MAX_LOCAL = 6;
@@ -56,6 +56,8 @@ export interface Member {
   zombie?: boolean;
   /** This player's device has beaten PHYLISHIEUS's final phase (the Summoner brings PHYSICERTAS). */
   physi?: boolean;
+  /** This player's device has the Skyblade Jet (20 achievements or Diwerty Diverty beaten). */
+  skyjet?: boolean;
 }
 
 export interface RoomState {
@@ -118,7 +120,7 @@ export interface NetResult {
 }
 
 type Msg =
-  | { t: 'hello'; v: number; players: string[]; zombie?: boolean; physi?: boolean }
+  | { t: 'hello'; v: number; players: string[]; zombie?: boolean; physi?: boolean; skyjet?: boolean }
   | { t: 'welcome'; device: string }
   | { t: 'reject'; reason: 'full' | 'version' }
   | { t: 'lobby'; state: RoomState }
@@ -448,6 +450,7 @@ export class RoomHost extends Emitter<RoomEvents> {
             waiting: st.phase === 'playing',
             zombie: m.zombie === true,
             physi: m.physi === true,
+            skyjet: m.skyjet === true,
           });
         });
         sendJson(peer.rel, { t: 'welcome', device: peer.id });
@@ -611,6 +614,7 @@ export class RoomHost extends Emitter<RoomEvents> {
       // The zombie ally: each device's own unlock (bots go with the host's).
       zombie: m.device === 'host' ? save.data.zombieAlly : !!m.zombie,
       physi: m.device === 'host' ? save.data.phyl.done : !!m.physi,
+      skyjet: m.device === 'host' ? skyjetOpen() : !!m.skyjet,
     }));
     this.remoteCtrl.clear();
     for (const m of st.members) if (m.kind === 'human' && m.device !== 'host') this.remoteCtrl.set(m.id, { x: 0, y: 0, active: false });
@@ -723,7 +727,7 @@ export class RoomClient extends Emitter<RoomEvents> {
             rej(m.reason as JoinError);
           } else client.onMessage(m);
         };
-        sendJson(rel, { t: 'hello', v: PROTO, players: names, zombie: save.data.zombieAlly, physi: save.data.phyl.done });
+        sendJson(rel, { t: 'hello', v: PROTO, players: names, zombie: save.data.zombieAlly, physi: save.data.phyl.done, skyjet: skyjetOpen() });
       });
       client.device = welcome;
       rel.onmessage = (ev) => client.onMessage(JSON.parse(ev.data));

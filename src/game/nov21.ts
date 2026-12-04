@@ -2,6 +2,7 @@ import { AIRCRAFT, Body, Cat, Fighter, GOLD_PISTOL, GUN_SOLDIER, PILOT, SPEAR_SQ
 import type { Game } from './game';
 import { callGhostClones } from './nov12';
 import { callAirFleet } from './nov28';
+import { callSkyJet } from './dec04';
 import type { Intent, Platform } from './types';
 
 /*
@@ -53,6 +54,8 @@ export function squadUp(g: Game, f: Fighter) {
   callAircraft(g, f);
   // November 28: the Mini, Red and Green Aircraft come too.
   callAirFleet(g, f);
+  // December 4: and the Skyblade Jet (once it's unlocked).
+  callSkyJet(g, f);
   g.ring(f.x, f.y, 170, 0.5, '#ffd54f');
   g.text(f.x, f.y - f.h - 80, '🔫 SQUAD UP!', '#ffd54f', 30);
 }
@@ -270,6 +273,7 @@ const BIT_COLORS: Record<string, string[]> = {
   miniair: ['#43a047', '#43a047', '#8d5a3b', '#e53935', '#212121', '#ffd600'],
   redair: ['#c62828', '#c62828', '#e53935', '#d8893f', '#5d4037', '#ffb74d', '#cfd8dc'],
   greenair: ['#2e9e44', '#2e9e44', '#1b7a33', '#f9a825', '#212121', '#ffd600', '#6d4c41'],
+  skyjet: ['#eef2f8', '#eef2f8', '#1c2541', '#1c2541', '#40c4ff', '#2979ff', '#cfd8dc'],
 };
 function blastBits(kind: string): Wreck['bits'] {
   const BITS = BIT_COLORS[kind] ?? BIT_COLORS.aircraft;

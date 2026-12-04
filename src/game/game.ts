@@ -54,6 +54,8 @@ import { isAircraft } from './entities';
 import { GUN_SOLDIER, aircraftDown, aircraftWreck, callAircraft, goldAutoFire, nov21Hit, nov21Skill, nov21Splat, updateWrecks } from './nov21';
 import { BETTA, callGhostClones, ghostFade, ghostRevive, makeGhost, nov12Hit, nov12Skill, nov12Splat, updateNov12 } from './nov12';
 import { dotGuard, dotThink, initDot } from './dot';
+import { AMIDST, ageDec04, amidstSkill, callSkyJet, dec04Hit, dec04Splat, skyJetDown, updateDec04 } from './dec04';
+import { dwCanDie, dwGuard, makeDiwerty, updateDiwerty } from './diwerty';
 import { startSurvival, survivalWinner, updateSurvival, type SurvState } from './survival';
 import { planeOut, spawnsFor, startDoom, startPlane, updateDoom, updatePlane, type DoomState, type PlaneState } from './nov05Maps';
 import { evOn, startEvents, updateEvents, type EventsState } from './events';
@@ -95,6 +97,8 @@ export interface FighterSpec {
   zombie?: boolean;
   /** The Summoner also calls two PHYSICERTAS (beat PHYLISHIEUS's final phase). */
   physi?: boolean;
+  /** The Summoner and the Golden Pistol also call the Skyblade Jet (20 achievements, or Diwerty Diverty beaten). */
+  skyjet?: boolean;
 }
 
 export interface MatchResult {
@@ -489,6 +493,7 @@ export class Game {
       if (s.power) f.power = s.power / 100;
       f.zombieAlly = !!s.zombie;
       f.physiAlly = !!s.physi;
+      f.skyjetAlly = !!s.skyjet;
       // The Outbreak: out of lives = out for good (they watch the rest).
       if (s.lives !== undefined) {
         f.lives = s.lives;
@@ -567,6 +572,7 @@ export class Game {
     if (opts.mode === 'pigeon') this.addBoss('pigeon', names.pigeon ?? opts.bossName ?? 'Pigeon', BOSS_TEAM, 0);
     if (isXBoss(opts.mode)) this.addBoss(opts.mode, names[opts.mode] ?? opts.bossName ?? 'Boss', BOSS_TEAM, 0);
     if (opts.mode === 'me' && opts.me) makeMe(this, opts.me.name, opts.me.color, opts.me.hat, opts.me.owned, BOSS_TEAM);
+    if (opts.mode === 'diwerty') makeDiwerty(this, names.diwerty ?? opts.bossName ?? 'DIWERTY DIVERTY', BOSS_TEAM);
     if (opts.mode === 'phyl') makePhyl(this, opts.phylPhase ?? 1, opts.bossName ?? 'PHYLISHIEUS', BOSS_TEAM);
     // Sandbox: any bosses, on any team, with any HP. Free For All: everyone on their own team.
     (opts.extraBosses ?? []).forEach((b, k) => {
@@ -632,6 +638,7 @@ export class Game {
   /** Put a boss on the k-th widest platform (Buffalo, the Fishy boss, and Sandbox bosses). */
   addBoss(kind: BossKind, name: string, team: number, k: number, hp?: number): Fighter {
     if (isPhylKind(kind)) return makePhyl(this, phylKindPhase(kind), name, team, hp);
+    if (kind === 'diwerty') return makeDiwerty(this, name, team, hp);
     if (kind === 'me') return makeMe(this, this.meLook?.name ?? name, this.meLook?.color ?? '#1e88e5', this.meLook?.hat ?? 'none', this.meLook?.owned ?? ['sword'], team, hp);
     const wide = [...this.map.platforms].filter((p) => p.kind !== 'lava' && p.kind !== 'spikes').sort((p, q) => q.w - p.w);
     const top = wide.length ? wide[k % wide.length] : null;
@@ -1059,6 +1066,8 @@ export class Game {
     if (this.doom) updateDoom(this, dt);
     if (this.plane) updatePlane(this, dt);
     if (this.phy && !this.over) updatePhyl(this, dt);
+    if (!this.over) updateDiwerty(this, dt);
+    updateDec04(this);
     if ((this.hill || this.race || this.inf || this.mode === 'stock') && !this.over) updateRespawns(this, dt);
     if (this.rush && !this.over) updateRush(this, dt);
     for (const f of this.fighters) if (f.alive) this.updateFighter(f, dt);
@@ -1148,7 +1157,7 @@ export class Game {
     if (f.pigeon) return this.updatePigeon(f, dt);
     if (f.xboss === 'elephant') return updateElephant(this, f, dt);
     // PHYLISHIEUS moves on his own (see phyl.ts). So does the Kraken (kraken.ts).
-    if (f.phyl || f.kraken) return;
+    if (f.phyl || f.kraken || f.diwerty) return;
 
     let it = f.human ? f.humanIntent(dt) : f.brain!.think(dt, f, this);
     // The boss with your name flies.
@@ -1206,7 +1215,7 @@ export class Game {
     goldAutoFire(this, f, it, dt);
     if (it.skill !== null) this.useSkill(f, it.skillSlot, it.skill);
 
-    this.stepBody(f, dt, f.me || f.dot ? 0 : f.dashT > 0 ? 0.15 : 1);
+    this.stepBody(f, dt, f.me ? 0 : f.dashT > 0 ? 0.15 : 1);
     // Skills break glass: the sword's dash and the spear's thrust.
     if (f.dashT > 0) f.weapons.forEach((w, i) => (w.id === 'sword' || w.id === 'ghostsword' || w.id === 'bricksword') && this.breakGlassAt(f.tip(i).x, f.tip(i).y, 14, f));
     if (f.thrustT > 0) this.breakGlassAt(f.tip(f.thrustSlot).x, f.tip(f.thrustSlot).y, 10, f);
@@ -1410,6 +1419,11 @@ export class Game {
       amount = phylGuard(this, target, amount);
       if (amount <= 0) return false;
     }
+    // Diwerty Diverty can only be hurt while he is tired on the deck.
+    if (target instanceof Fighter && target.diwerty) {
+      amount = dwGuard(this, target, amount);
+      if (amount <= 0) return false;
+    }
     // Sandbox: stronger (or weaker) fighters, and their snowmen and helpers.
     const by = src instanceof Snowman || src instanceof Cat ? src.owner : src;
     if (by instanceof Fighter) amount *= by.power;
@@ -1482,7 +1496,7 @@ export class Game {
   kill(b: Body, src: Body | null, how: Finish = 'pop', env?: FeedKind) {
     if (!b.alive) return;
     // PHYLISHIEUS only goes down at the very end of his fight.
-    if (!phylCanDie(this, b)) {
+    if (!phylCanDie(this, b) || !dwCanDie(this, b)) {
       b.hp = Math.max(1, b.hp);
       return;
     }
@@ -1505,7 +1519,9 @@ export class Game {
     // The Aircraft blows up (and its pilots may get out alive).
     if (b instanceof Cat && b.variant === 'aircraft' && how !== 'void') aircraftDown(this, b);
     // The new LEGO aircraft blow up too, and their pilot gets out.
-    if (b instanceof Cat && isAircraft(b.variant) && b.variant !== 'aircraft' && how !== 'void') airDown(this, b);
+    if (b instanceof Cat && isAircraft(b.variant) && b.variant !== 'aircraft' && b.variant !== 'skyjet' && how !== 'void') airDown(this, b);
+    // The Skyblade Jet has no pilot: it just blows up.
+    if (b instanceof Cat && b.variant === 'skyjet' && how !== 'void') skyJetDown(this, b);
     if (fighter) b.finish = how;
     // Fell into the void: nothing at all. Helpers leave their own remains (a grave, a cooked fish...).
     // The original pop for snowmen and 'pop' kills.
@@ -1669,6 +1685,10 @@ export class Game {
         this.play('throw');
         break;
       }
+      case 'amidst':
+        // The Amidst Sword: a wave of 5 crystal spikes along the ground (dec04.ts).
+        amidstSkill(this, f, angle, AMIDST.dmg * m);
+        break;
       case 'spear':
         f.thrustT = 0.35;
         f.thrustAngle = angle;
@@ -2116,6 +2136,8 @@ export class Game {
     callAircraft(this, f);
     // November 28: the Mini, Red and Green Aircraft.
     callAirFleet(this, f);
+    // December 4: the Skyblade Jet (once it's unlocked).
+    callSkyJet(this, f);
     for (let k = 0; k < SUMMONER.snowmen; k++) {
       if (this.snowmen.filter((m) => m.alive && m.owner === f).length >= this.maxSnowmen) break;
       const m = new Snowman(f, f.x + (k - 1) * 56, f.y - 6);
@@ -2950,9 +2972,9 @@ export class Game {
     const scale = owner instanceof Fighter ? owner.scale : 1;
     const big = kind === 'boomerang' || kind === 'bomb' || kind === 'axe' || kind === 'fireball' || kind === 'six7' || kind === 'soup' || kind === 'hay';
     const r =
-      { arrow: 5, snowball: 11, minisnow: 8, boomerang: 16, bomb: 11, axe: 22, shuriken: 8, laser: 6, fireball: 14, six7: 24, poop: 10, soup: 14, icebolt: 9, banana: 10, fireslash: 34, dart: 6, memorybox: 12, rocket: 10, wave: 60, shard: 10, crash: 80, vine: 14, nerf: 6, bullet67: 7, water: 7, bubble: 18, yoyo: 13, fishthrow: 14, allyfire: 12, egg: 10, gum: 11, crow: 14, hay: 34, goo: 10, sound: 40, pebble: 6, flame: 14, booger: 9, tennis: 9, pie: 13, ketchup: 7, popcorn: 7, plane: 12, slipper: 12, balloon: 12, plunger: 9, frisbee: 16, blanket: 22, magic: 10, mattress: 26, aphone: 9, macaroni: 12, ricebox: 15, blindfold: 12, gold: 5, decoy: 5 }[kind] *
+      { arrow: 5, snowball: 11, minisnow: 8, boomerang: 16, bomb: 11, axe: 22, shuriken: 8, laser: 6, fireball: 14, six7: 24, poop: 10, soup: 14, icebolt: 9, banana: 10, fireslash: 34, dart: 6, memorybox: 12, rocket: 10, wave: 60, shard: 10, crash: 80, vine: 14, nerf: 6, bullet67: 7, water: 7, bubble: 18, yoyo: 13, fishthrow: 14, allyfire: 12, egg: 10, gum: 11, crow: 14, hay: 34, goo: 10, sound: 40, pebble: 6, flame: 14, booger: 9, tennis: 9, pie: 13, ketchup: 7, popcorn: 7, plane: 12, slipper: 12, balloon: 12, plunger: 9, frisbee: 16, blanket: 22, magic: 10, mattress: 26, aphone: 9, macaroni: 12, ricebox: 15, blindfold: 12, gold: 5, decoy: 5, skymissile: 9 }[kind] *
       (big || kind === 'fireslash' ? scale : 1);
-    const life = { arrow: 2, snowball: 3, minisnow: 3, boomerang: 3.5, bomb: 1.5, axe: 3.5, shuriken: 2, laser: 0.7, fireball: 2, six7: 3.5, poop: 3, soup: 3, icebolt: 2, banana: 3, fireslash: 0.7, dart: 2, memorybox: 0.35, rocket: 2, wave: 1.7, shard: 1.6, crash: 1.9, vine: 0.42, nerf: 2, bullet67: 1.2, water: 0.9, bubble: 2.6, yoyo: 3.5, fishthrow: 3, allyfire: 2, egg: 2.5, gum: 2.5, crow: 3.5, hay: 2.4, goo: 2.5, sound: 0.45, pebble: 2, flame: 0.5, booger: 2.5, tennis: 3.5, pie: 2.5, ketchup: 1.2, popcorn: 1.5, plane: 2.2, slipper: 2.5, balloon: 2.5, plunger: 1.5, frisbee: 1.1, blanket: 2.5, magic: 1.6, mattress: 2.5, aphone: 2.5, macaroni: 2.5, ricebox: 2.5, blindfold: 2.5, gold: 1, decoy: 1 }[kind];
+    const life = { arrow: 2, snowball: 3, minisnow: 3, boomerang: 3.5, bomb: 1.5, axe: 3.5, shuriken: 2, laser: 0.7, fireball: 2, six7: 3.5, poop: 3, soup: 3, icebolt: 2, banana: 3, fireslash: 0.7, dart: 2, memorybox: 0.35, rocket: 2, wave: 1.7, shard: 1.6, crash: 1.9, vine: 0.42, nerf: 2, bullet67: 1.2, water: 0.9, bubble: 2.6, yoyo: 3.5, fishthrow: 3, allyfire: 2, egg: 2.5, gum: 2.5, crow: 3.5, hay: 2.4, goo: 2.5, sound: 0.45, pebble: 2, flame: 0.5, booger: 2.5, tennis: 3.5, pie: 2.5, ketchup: 1.2, popcorn: 1.5, plane: 2.2, slipper: 2.5, balloon: 2.5, plunger: 1.5, frisbee: 1.1, blanket: 2.5, magic: 1.6, mattress: 2.5, aphone: 2.5, macaroni: 2.5, ricebox: 2.5, blindfold: 2.5, gold: 1, decoy: 1, skymissile: 2.5 }[kind];
     this.projectiles.push({
       kind,
       x,
@@ -3110,7 +3132,7 @@ export class Game {
           oct30Hit(this, p, e, dir);
           continue;
         }
-        if (oct22Hit(this, p, e, dir) || oct23Hit(this, p, e, dir) || oct30Hit(this, p, e, dir) || nov05Hit(this, p, e, dir) || nov12Hit(this, p, e, dir) || nov21Hit(this, p, e, dir) || nov28Hit(this, p, e) || jayHit(this, p, e, dir)) {
+        if (oct22Hit(this, p, e, dir) || oct23Hit(this, p, e, dir) || oct30Hit(this, p, e, dir) || nov05Hit(this, p, e, dir) || nov12Hit(this, p, e, dir) || nov21Hit(this, p, e, dir) || nov28Hit(this, p, e) || dec04Hit(this, p, e) || jayHit(this, p, e, dir)) {
           // Booger, tennis ball, pie, ketchup, popcorn and the October 30 shots (see oct22.ts, oct23.ts and oct30.ts).
         } else if (p.kind === 'fireball') this.explode(p, 120 * p.scale, true);
         else if (p.kind === 'bomb') this.explode(p);
@@ -3209,7 +3231,7 @@ export class Game {
             p.dead = true;
             break;
           }
-          if (tennisBounce(p, pl) || oct23Splat(this, p, pl) || oct30Splat(this, p, pl) || nov05Splat(this, p, pl) || nov12Splat(this, p, pl) || nov21Splat(this, p, pl) || nov28Splat(this, p, pl) || jaySplat(this, p, pl)) break;
+          if (tennisBounce(p, pl) || oct23Splat(this, p, pl) || oct30Splat(this, p, pl) || nov05Splat(this, p, pl) || nov12Splat(this, p, pl) || nov21Splat(this, p, pl) || nov28Splat(this, p, pl) || dec04Splat(this, p, pl) || jaySplat(this, p, pl)) break;
           if (p.kind === 'booger') {
             this.burst(p.x, Math.min(p.y, pl.y), '#9ccc65', 6, 160);
             p.dead = true;
@@ -3508,6 +3530,7 @@ export class Game {
   updateEffects(dt: number) {
     updateWrecks(this, dt);
     updateNov28(this, dt);
+    ageDec04(this, dt);
     for (const p of this.particles) {
       p.vy += p.g * dt;
       p.x += p.vx * dt;

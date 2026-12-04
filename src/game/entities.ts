@@ -16,7 +16,7 @@ export const BUFFALO_HP = 8000;
 export const FISH_HP = 9999;
 export const PIGEON_HP = 500000;
 /** The October 20 bosses. */
-export const XBOSS_HP: Record<XBossKind, number> = { elephant: 12500, scarecrow: 7000, robo: 9000, jay: 20000, dot: 3 };
+export const XBOSS_HP: Record<XBossKind, number> = { elephant: 12500, scarecrow: 7000, robo: 9000, jay: 20000, dot: 10 };
 /** The secret bosses. */
 export const SECRET_HP: Record<SecretKind, number> = { queen: 12000, tide: 15000, guardian: 18000 };
 
@@ -191,6 +191,10 @@ export class Fighter extends Body {
   zombieAlly = false;
   /** The Summoner also calls two PHYSICERTAS (beat PHYLISHIEUS's final phase). */
   physiAlly = false;
+  /** The Summoner and the Golden Pistol also call the Skyblade Jet. */
+  skyjetAlly = false;
+  /** Diwerty Diverty (diwerty.ts). */
+  diwerty = false;
   /** Lollipop's Sugar Rush: seconds left of running faster. */
   sugarT = 0;
   /** Pistol: shots left before it reloads. */
@@ -409,7 +413,8 @@ export type CatVariant =
   | 'physi'
   | 'betta'
   | 'gunsoldier' | 'aircraft' | 'pilot'
-  | 'miniair' | 'redair' | 'greenair' | 'pilotmini' | 'pilotred' | 'pilotgreen';
+  | 'miniair' | 'redair' | 'greenair' | 'pilotmini' | 'pilotred' | 'pilotgreen'
+  | 'skyjet';
 /** The Outbreak's zombies (on the zombies' side). */
 export type ZombieKind = 'znormal' | 'zshooter' | 'zmini' | 'zbig' | 'zrunner' | 'zexploder' | 'zboss';
 export const ZOMBIE_KINDS: ZombieKind[] = ['znormal', 'zshooter', 'zmini', 'zbig', 'zrunner', 'zexploder', 'zboss'];
@@ -426,6 +431,7 @@ export const CAT_VARIANTS: CatVariant[] = [
   'betta',
   'gunsoldier', 'aircraft', 'pilot',
   'miniair', 'redair', 'greenair', 'pilotmini', 'pilotred', 'pilotgreen',
+  'skyjet',
 ];
 /** Helpers that don't vanish when beaten: they stay where they went down (the red guy frozen, skeletons as bones, the dog asleep) until their weapon or the Summoner brings them back. */
 export const REVIVES = (v: CatVariant) => v === 'redguy' || v === 'skeleton' || v === 'dog';
@@ -450,7 +456,12 @@ export const RED_AIR = { hp: 700, dmg: 20, speed: 820, every: 0.7, max: 1, pilot
 /** The Green Aircraft: 900 HP, slow, crashes into enemies for 40 and takes 20 itself each time. Pilot: 30 HP (like the Aircraft 07 pilots). */
 export const GREEN_AIR = { hp: 900, dmg: 40, self: 20, speed: 230, every: 1.4, max: 1, pilotHp: 30, pilotDmg: 2 };
 /** Every aircraft (they fly, and blow up into a falling wreck when they go down). */
-export const isAircraft = (v: string) => v === 'aircraft' || v === 'miniair' || v === 'redair' || v === 'greenair';
+export const isAircraft = (v: string) => v === 'aircraft' || v === 'miniair' || v === 'redair' || v === 'greenair' || v === 'skyjet';
+/**
+ * December 4 (dec04.ts): the Skyblade Jet. No pilot: it flies itself. 800 HP, the fastest aircraft,
+ * Quick Boost (a dash through enemies for 30) and Air Strike (3 missiles from above, 35 each with a small blast).
+ */
+export const SKY_JET = { hp: 800, dmg: 30, speed: 1050, boost: 1900, boostT: 0.45, boostEvery: 4, strikeEvery: 6, missiles: 3, missile: 35, blastR: 90, max: 1, boom: 40 };
 /** Every pilot (07's and the new ones). */
 export const isPilot = (v: string) => v === 'pilot' || v === 'pilotmini' || v === 'pilotred' || v === 'pilotgreen';
 /** Brick Sword: the LEGO brick wall it builds on a dash hit stands 5 s; enemies can't get through, you and your team can. */
@@ -571,8 +582,8 @@ export class Cat extends Body {
     // Zombies and ninjas are stickmen too; the mini zombie is small, the big one and the Zombie Boss are huge.
     const stick = variant === 'soldier' || variant === 'gunsoldier' || variant === 'sbsnow' || variant === 'fireally' || variant === 'skeleton' || variant === 'ninja' || variant === 'zombie' || variant === 'znormal' || variant === 'zshooter' || variant === 'zrunner' || variant === 'zexploder' || variant === 'physi';
     const [w, h] =
-      variant === 'memory' ? [46, 128] : stick ? [30, 80] : variant === 'aircraft' ? [96, 38] : variant === 'miniair' ? [60, 28] : variant === 'redair' ? [104, 40] : variant === 'greenair' ? [112, 44] : isPilot(variant) ? [22, 50] : variant === 'redguy' ? [16, 43] : variant === 'retro' ? [30, 60] : variant === 'bee' ? [16, 14] : variant === 'zmini' ? [20, 48] : variant === 'zbig' ? [52, 120] : variant === 'zboss' ? [80, 190] : variant === 'babyele' ? [56, 50] : variant === 'drone' ? [34, 18] : variant === 'penguin' ? [28, 40] : variant === 'knight' ? [34, 86] : variant === 'frog' ? [34, 26] : variant === 'ghost' ? [34, 44] : variant === 'ginger' ? [30, 56] : variant === 'cupcake' ? [28, 28] : variant === 'chef' || variant === 'wizard' ? [30, 80] : variant === 'unicorn' ? [52, 48] : variant === 'dino' ? [46, 56] : variant === 'panda' ? [44, 42] : variant === 'chick' ? [16, 16] : variant === 'chicken' ? [38, 42] : variant === 'lilpigeon' ? [28, 32] : variant === 'dog' ? [46, 34] : [34, 30];
-    super(x, y, w, h, hp, owner.team, variant === 'pilot' || variant === 'pilotmini' ? '#e53935' : variant === 'pilotred' || variant === 'pilotgreen' ? '#6d4c41' : variant === 'physi' ? '#311b92' : variant === 'sbsnow' ? '#bdeeff' : variant === 'fireally' ? '#ff7a1a' : variant === 'redguy' ? '#f66' : variant === 'skeleton' ? '#eeeeee' : variant === 'retro' ? '#111111' : variant === 'babyele' ? '#b0bec5' : variant === 'penguin' ? '#263238' : variant === 'frog' ? '#66bb6a' : variant === 'ghost' ? '#eceff1' : variant === 'ginger' ? '#b9773a' : variant === 'cupcake' ? '#f48fb1' : variant === 'unicorn' ? '#fafafa' : variant === 'dino' ? '#66bb6a' : variant === 'wizard' ? '#5e35b1' : variant === 'panda' ? '#fafafa' : isZombie(variant) || variant === 'zombie' ? '#7cb342' : owner.color);
+      variant === 'memory' ? [46, 128] : stick ? [30, 80] : variant === 'aircraft' ? [96, 38] : variant === 'miniair' ? [60, 28] : variant === 'redair' ? [104, 40] : variant === 'greenair' ? [112, 44] : variant === 'skyjet' ? [120, 40] : isPilot(variant) ? [22, 50] : variant === 'redguy' ? [16, 43] : variant === 'retro' ? [30, 60] : variant === 'bee' ? [16, 14] : variant === 'zmini' ? [20, 48] : variant === 'zbig' ? [52, 120] : variant === 'zboss' ? [80, 190] : variant === 'babyele' ? [56, 50] : variant === 'drone' ? [34, 18] : variant === 'penguin' ? [28, 40] : variant === 'knight' ? [34, 86] : variant === 'frog' ? [34, 26] : variant === 'ghost' ? [34, 44] : variant === 'ginger' ? [30, 56] : variant === 'cupcake' ? [28, 28] : variant === 'chef' || variant === 'wizard' ? [30, 80] : variant === 'unicorn' ? [52, 48] : variant === 'dino' ? [46, 56] : variant === 'panda' ? [44, 42] : variant === 'chick' ? [16, 16] : variant === 'chicken' ? [38, 42] : variant === 'lilpigeon' ? [28, 32] : variant === 'dog' ? [46, 34] : [34, 30];
+    super(x, y, w, h, hp, owner.team, variant === 'pilot' ? '#e53935' : variant === 'pilotmini' ? '#43a047' : variant === 'pilotred' || variant === 'pilotgreen' ? '#6d4c41' : variant === 'physi' ? '#311b92' : variant === 'sbsnow' ? '#bdeeff' : variant === 'fireally' ? '#ff7a1a' : variant === 'redguy' ? '#f66' : variant === 'skeleton' ? '#eeeeee' : variant === 'retro' ? '#111111' : variant === 'babyele' ? '#b0bec5' : variant === 'penguin' ? '#263238' : variant === 'frog' ? '#66bb6a' : variant === 'ghost' ? '#eceff1' : variant === 'ginger' ? '#b9773a' : variant === 'cupcake' ? '#f48fb1' : variant === 'unicorn' ? '#fafafa' : variant === 'dino' ? '#66bb6a' : variant === 'wizard' ? '#5e35b1' : variant === 'panda' ? '#fafafa' : isZombie(variant) || variant === 'zombie' ? '#7cb342' : owner.color);
     this.owner = owner;
     this.touchDmg = touchDmg;
     this.facing = owner.facing;
@@ -637,7 +648,8 @@ export type ProjKind =
   | 'macaroni'
   | 'ricebox'
   | 'gold'
-  | 'decoy';
+  | 'decoy'
+  | 'skymissile';
 
 /** Thrown weapons that fly out and come back to the hand. */
 export const returns = (k: ProjKind) => k === 'boomerang' || k === 'axe' || k === 'six7' || k === 'yoyo';

@@ -1,6 +1,6 @@
 import { ballisticAngle } from './ai';
 import {
-  AIRCRAFT, PILOT, MINI_AIR, RED_AIR, GREEN_AIR, BABY_ELE, Body, CHEF, GUN_SOLDIER, CUPCAKE, Cat, DINO, DRONE, FROG, Fighter, GHOST, GINGER, KNIGHT, PANDA, PENGUIN, PHYSI, RETRO, SB_ALLY, UNICORN, WIZARD, ZOMBIE_ALLY,
+  AIRCRAFT, PILOT, SKY_JET, MINI_AIR, RED_AIR, GREEN_AIR, BABY_ELE, Body, CHEF, GUN_SOLDIER, CUPCAKE, Cat, DINO, DRONE, FROG, Fighter, GHOST, GINGER, KNIGHT, PANDA, PENGUIN, PHYSI, RETRO, SB_ALLY, UNICORN, WIZARD, ZOMBIE_ALLY,
   type CatVariant, type Projectile,
 } from './entities';
 import type { Game } from './game';
@@ -179,6 +179,8 @@ export const HELPER_STATS: Partial<Record<CatVariant, [number, number]>> = {
   pilotmini: [MINI_AIR.pilotHp, MINI_AIR.pilotDmg],
   pilotred: [RED_AIR.pilotHp, RED_AIR.pilotDmg],
   pilotgreen: [GREEN_AIR.pilotHp, GREEN_AIR.pilotDmg],
+  // December 4: the Skyblade Jet.
+  skyjet: [SKY_JET.hp, SKY_JET.dmg],
 };
 
 /** A new shot hit someone. Returns false for other shots. */

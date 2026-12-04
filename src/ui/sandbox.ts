@@ -1,11 +1,12 @@
 import { ME } from '../game/meBoss';
 import { SB_ROCK_AT, TEAM_COLORS } from '../game/game';
 import { playMusic } from '../music';
-import { AIRCRAFT, GUN_SOLDIER, PILOT, MINI_AIR, RED_AIR, GREEN_AIR, BABY_ELE, BEES, CHEF, CUPCAKE, GINGER, FROG, GHOST, KNIGHT, CHICK, CHICKEN, DOG, DRONE, LIL_PIGEON, MEMORY_ALLY, NINJAS, PENGUIN, PIGEON_HP, RED_GUY, RETRO, SB_ALLY, SECRET_HP, SKELETON, SNOWMAN_HP, SOLDIER_HP, XBOSS_HP, ZOMBIES, ZOMBIE_ALLY, UNICORN, DINO, WIZARD, PANDA, PHYSI } from '../game/entities';
+import { AIRCRAFT, GUN_SOLDIER, PILOT, MINI_AIR, RED_AIR, GREEN_AIR, BABY_ELE, BEES, CHEF, CUPCAKE, GINGER, FROG, GHOST, KNIGHT, CHICK, CHICKEN, DOG, DRONE, LIL_PIGEON, MEMORY_ALLY, NINJAS, PENGUIN, PIGEON_HP, RED_GUY, RETRO, SB_ALLY, SECRET_HP, SKELETON, SNOWMAN_HP, SOLDIER_HP, XBOSS_HP, ZOMBIES, ZOMBIE_ALLY, UNICORN, DINO, WIZARD, PANDA, PHYSI, SKY_JET } from '../game/entities';
+import { DW } from '../game/diwerty';
 import { PHYL_KINDS, isPhylKind, phylKindPhase } from '../game/types';
 import { PHYL } from '../game/phyl';
 import { HELPER_KINDS, SB_CHICKS, SB_ZOMBIE_KINDS, SECRET_KINDS, XBOSS_KINDS, isSbZombie, type HelperKind, type SandboxHelper, type SbZombieKind } from '../game/types';
-import { hasAch } from '../achievements';
+import { hasAch, skyjetOpen } from '../achievements';
 import { allMaps } from '../game/maps';
 import type { BossKind, Difficulty, MatchConfig, SandboxBoss, SlotConfig } from '../game/types';
 import { WEAPONS } from '../game/weapons';
@@ -31,17 +32,17 @@ const MAX_SB_GHOSTS = 20;
 const MAX_SB_ZOMBIES = 30;
 
 const POWERS = [25, 50, 100, 200, 500, 1000];
-const BOSS_HP: Record<BossKind, number> = { boss: 5000, cat: 10000, mascot: 50000, buffalo: 8000, fish: 9999, pigeon: PIGEON_HP, ...SECRET_HP, ...XBOSS_HP, phyl1: PHYL.hp[1], phyl2: PHYL.hp[2], phyl3: PHYL.hp[3], golem: PHYL.golemHp, me: ME.hp };
-export const BOSS_ICON: Record<BossKind, string> = { boss: '👹', cat: '🐱', mascot: '⚪', buffalo: '🐃', fish: '🐟', pigeon: '🐦', queen: '❄️', tide: '🌊', guardian: '🌲', elephant: '🐘', scarecrow: '🌾', robo: '🤖', jay: '🍝', dot: '⚫', phyl1: '📖', phyl2: '📕', phyl3: '📜', golem: '🗿', me: '🪞' };
+const BOSS_HP: Record<BossKind, number> = { boss: 5000, cat: 10000, mascot: 50000, buffalo: 8000, fish: 9999, pigeon: PIGEON_HP, ...SECRET_HP, ...XBOSS_HP, phyl1: PHYL.hp[1], phyl2: PHYL.hp[2], phyl3: PHYL.hp[3], golem: PHYL.golemHp, me: ME.hp, diwerty: DW.hp };
+export const BOSS_ICON: Record<BossKind, string> = { boss: '👹', cat: '🐱', mascot: '⚪', buffalo: '🐃', fish: '🐟', pigeon: '🐦', queen: '❄️', tide: '🌊', guardian: '🌲', elephant: '🐘', scarecrow: '🌾', robo: '🤖', jay: '🍝', dot: '⚫', phyl1: '📖', phyl2: '📕', phyl3: '📜', golem: '🗿', me: '🪞', diwerty: '💠' };
 const HELPER_ICON: Record<HelperKind | SbZombieKind, string> = {
   cat: '🐱', fish: '🐟', memory: '💭', soldier: '💂', snowman: '☃️', sbsnow: '⛄', fireally: '🔥', redguy: '🟥', chicken: '🐔', chick: '🐥', lilpigeon: '🐦', skeleton: '💀', dog: '🐕', retro: '👾', bee: '🐝', ninja: '🥷', zombie: '🧟',
-  babyele: '🐘', drone: '🛸', penguin: '🐧', knight: '🛡️', frog: '🐸', ghost: '👻', ginger: '🍪', cupcake: '🧁', chef: '👨‍🍳', unicorn: '🦄', dino: '🦖', wizard: '🧙', panda: '🐼', physi: '👁️', betta: '🐠', gunsoldier: '🔫', aircraft: '✈️', pilot: '👨‍✈️', miniair: '🛩️', redair: '🔺', greenair: '🟩', pilotmini: '🧑‍✈️', pilotred: '🧑‍✈️', pilotgreen: '🧑‍✈️',
+  babyele: '🐘', drone: '🛸', penguin: '🐧', knight: '🛡️', frog: '🐸', ghost: '👻', ginger: '🍪', cupcake: '🧁', chef: '👨‍🍳', unicorn: '🦄', dino: '🦖', wizard: '🧙', panda: '🐼', physi: '👁️', betta: '🐠', gunsoldier: '🔫', aircraft: '✈️', pilot: '👨‍✈️', miniair: '🛩️', redair: '🔺', greenair: '🟩', pilotmini: '🧑‍✈️', pilotred: '🧑‍✈️', pilotgreen: '🧑‍✈️', skyjet: '🛫',
   znormal: '🧟', zshooter: '🤢', zmini: '🧒', zbig: '🦍', zrunner: '🏃', zexploder: '💥', zboss: '👑',
 };
 const HELPER_HP: Record<HelperKind | SbZombieKind, number> = {
   cat: 100, fish: 50, memory: MEMORY_ALLY.hp, soldier: SOLDIER_HP, snowman: SNOWMAN_HP, sbsnow: SB_ALLY.hp, fireally: SB_ALLY.hp, redguy: RED_GUY.hp,
   chicken: CHICKEN.hp, chick: CHICK.hp, lilpigeon: LIL_PIGEON.hp, skeleton: SKELETON.hp, dog: DOG.hp, retro: RETRO.hp, bee: BEES.hp, ninja: NINJAS.hp, zombie: ZOMBIE_ALLY.hp,
-  babyele: BABY_ELE.hp, drone: DRONE.hp, penguin: PENGUIN.hp, knight: KNIGHT.hp, frog: FROG.hp, ghost: GHOST.hp, ginger: GINGER.hp, cupcake: CUPCAKE.hp, chef: CHEF.hp, unicorn: UNICORN.hp, dino: DINO.hp, wizard: WIZARD.hp, panda: PANDA.hp, physi: PHYSI.hp, betta: 80, gunsoldier: GUN_SOLDIER.hp, aircraft: AIRCRAFT.hp, pilot: PILOT.hp, miniair: MINI_AIR.hp, redair: RED_AIR.hp, greenair: GREEN_AIR.hp, pilotmini: MINI_AIR.pilotHp, pilotred: RED_AIR.pilotHp, pilotgreen: GREEN_AIR.pilotHp,
+  babyele: BABY_ELE.hp, drone: DRONE.hp, penguin: PENGUIN.hp, knight: KNIGHT.hp, frog: FROG.hp, ghost: GHOST.hp, ginger: GINGER.hp, cupcake: CUPCAKE.hp, chef: CHEF.hp, unicorn: UNICORN.hp, dino: DINO.hp, wizard: WIZARD.hp, panda: PANDA.hp, physi: PHYSI.hp, betta: 80, gunsoldier: GUN_SOLDIER.hp, aircraft: AIRCRAFT.hp, pilot: PILOT.hp, miniair: MINI_AIR.hp, redair: RED_AIR.hp, greenair: GREEN_AIR.hp, pilotmini: MINI_AIR.pilotHp, pilotred: RED_AIR.pilotHp, pilotgreen: GREEN_AIR.pilotHp, skyjet: SKY_JET.hp,
   znormal: ZOMBIES.znormal.hp, zshooter: ZOMBIES.zshooter.hp, zmini: ZOMBIES.zmini.hp, zbig: ZOMBIES.zbig.hp, zrunner: ZOMBIES.zrunner.hp, zexploder: ZOMBIES.zexploder.hp, zboss: ZOMBIES.zboss.hp,
 };
 /** Helpers that count toward the helper limit (chicks don't, zombies have their own). */
@@ -55,9 +56,9 @@ export function sandboxCrowd(m: MatchConfig): number {
 /** The Pigeon shows up in Sandbox after you beat it once. */
 const pigeonOpen = () => hasAch('pigeonBeat');
 /** The zombie ally shows up after you beat wave 10 of The Outbreak. */
-const helperOpen = (k: HelperKind | SbZombieKind) => (k !== 'zombie' || save.data.zombieAlly) && (k !== 'physi' || save.data.phyl.done);
+const helperOpen = (k: HelperKind | SbZombieKind) => (k !== 'zombie' || save.data.zombieAlly) && (k !== 'physi' || save.data.phyl.done) && (k !== 'skyjet' || skyjetOpen());
 /** PHYLISHIEUS in Sandbox: phases 1 and 2 once phase 2 is beaten; the final phase and the Tome Golem once the final phase is beaten. */
-const bossOpen = (k: BossKind) => (isPhylKind(k) ? save.data.phyl.beat >= phylKindPhase(k) && save.data.phyl.beat >= 2 : k === 'golem' ? save.data.phyl.done : k === 'me' ? save.data.meBeat : true);
+const bossOpen = (k: BossKind) => (isPhylKind(k) ? save.data.phyl.beat >= phylKindPhase(k) && save.data.phyl.beat >= 2 : k === 'golem' ? save.data.phyl.done : k === 'me' ? save.data.meBeat : k === 'diwerty' ? save.data.diwerty : true);
 
 function defaultSandbox(): MatchConfig {
   return {
@@ -301,7 +302,7 @@ register('sandbox', (root) => {
         {
           class: 'btn small',
           // Only one PHYLISHIEUS at a time (his attacks fill the whole map).
-          disabled: m.extraBosses!.length >= MAX_SB_BOSSES || (isPhylKind(kind) && m.extraBosses!.some((b) => isPhylKind(b.kind))),
+          disabled: m.extraBosses!.length >= MAX_SB_BOSSES || (isPhylKind(kind) && m.extraBosses!.some((b) => isPhylKind(b.kind))) || (kind === 'diwerty' && m.extraBosses!.some((b) => b.kind === 'diwerty')),
           onclick: () => {
             m.extraBosses!.push({ kind, team: 1, hp: BOSS_HP[kind], power: 100 });
             render();
@@ -413,6 +414,8 @@ register('sandbox', (root) => {
           // PHYLISHIEUS moves here phase by phase (and the Tome Golem with his final phase).
           ...PHYL_KINDS.filter(bossOpen).map(addBoss),
           bossOpen('golem') ? addBoss('golem') : null,
+          // Diwerty Diverty, once beaten (one at a time).
+          bossOpen('diwerty') ? addBoss('diwerty') : null,
         ),
         h('div', { class: `slots tidy ${m.ffa ? 'cols-boss-ffa' : 'cols-boss'}` }, ...bossRows),
       ),

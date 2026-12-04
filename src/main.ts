@@ -3,6 +3,7 @@ import { initCloud } from './cloud';
 import { initFriends } from './friends';
 import { decodeMap, setUnlockedMaps } from './game/maps';
 import { TOME_MAP } from './game/phyl';
+import { SKY_FORTRESS } from './game/dec04';
 import { t } from './i18n';
 import { save } from './save';
 import { sfx } from './sfx';
@@ -42,7 +43,7 @@ setSongListener((id) => {
   if (song) songCard(song.name, song.cover, t('nowPlaying'));
 });
 // Beat PHYLISHIEUS's final phase: his map is a normal map.
-const syncMaps = () => setUnlockedMaps(save.data.phyl.done ? [TOME_MAP] : []);
+const syncMaps = () => setUnlockedMaps([...(save.data.phyl.done ? [TOME_MAP] : []), ...(save.data.diwerty ? [SKY_FORTRESS] : [])]);
 syncMaps();
 save.onChange(syncMaps);
 initRouter(app);

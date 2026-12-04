@@ -5,6 +5,7 @@ import { wrecksOf, type Wreck } from './nov21';
 import { hpBar } from './render';
 import { walkLegs } from './toys';
 import { airBody, legoPilot, legoPilotOnFoot } from './nov28Draw';
+import { skyJetBody } from './dec04Draw';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -432,6 +433,7 @@ export function drawWrecks(ctx: Ctx, g: Game, time: number) {
       ctx.rotate(w.rot);
       ctx.scale(1.25, 1.25);
       if (w.kind === 'aircraft') jetBody(ctx, w.facing, time, true, false);
+      else if (w.kind === 'skyjet') skyJetBody(ctx, w.facing, time, true, false);
       else airBody(ctx, w.kind, w.facing, time, true, false);
       // It's on fire.
       for (let i = 0; i < 5; i++) {

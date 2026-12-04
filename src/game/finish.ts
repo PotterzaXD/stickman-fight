@@ -86,6 +86,7 @@ export const MELEE_FINISH: Partial<Record<WeaponId, Finish>> = {
   morningstar: 'fling',
   blanket: 'fling',
   bricksword: 'ragdoll',
+  amidst: 'shatter',
 };
 
 /** Finisher for a skill shot. */
@@ -387,7 +388,7 @@ export function helperCorpse(c: Cat): Corpse | null {
     case 'pilotred':
     case 'pilotgreen': {
       const p = propCorpse('lego', c.x, c.y, c.color, c.facing, 3);
-      p.head = c.variant === 'pilotred' ? '#cfd8dc' : '#ffd600';
+      p.head = c.variant === 'pilotred' ? '#cfd8dc' : c.variant === 'pilotmini' ? '#e53935' : '#ffd600';
       return p;
     }
     case 'soldier':

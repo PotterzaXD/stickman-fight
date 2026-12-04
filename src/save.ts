@@ -42,6 +42,8 @@ export interface SaveData {
   phyl: { phase: PhylPhase; done: boolean; beat: number; key: boolean };
   /** Beat the boss with your own name (it opens once PHYLISHIEUS's final phase is beaten; then it's in Sandbox). */
   meBeat: boolean;
+  /** Beat Diwerty Diverty (December 4): the Sky Fortress is a normal map and the Skyblade Jet is yours. */
+  diwerty: boolean;
   /** Survival (fun mode): the best wave reached. */
   survival: { best: number };
   /** 1D: its own coins and weapons, separate from the normal game. */
@@ -161,7 +163,7 @@ export interface Stats {
 }
 
 const KEY = 'stickman-fight-save-v1';
-export const FREE_WEAPONS = ['sword', 'spear', 'booger', 'pie', 'broom', 'paperplane', 'slipper', 'blindfold'];
+export const FREE_WEAPONS = ['sword', 'spear', 'booger', 'pie', 'broom', 'paperplane', 'slipper', 'blindfold', 'amidst'];
 export const NAME_MAX = 12;
 
 /** Tidy a typed name: single spaces, no ends, at most NAME_MAX characters. */
@@ -188,6 +190,7 @@ function defaults(): SaveData {
     chef: newChefSave(),
     phyl: { phase: 1, done: false, beat: 0, key: false },
     meBeat: false,
+    diwerty: false,
     survival: { best: 0 },
     oneD: loadOneD(null),
     threeD: loadThreeD(null),
@@ -244,6 +247,7 @@ export function normalize(raw: unknown): SaveData {
     chef: loadChef(r.chef),
     phyl: loadPhyl(r.phyl),
     meBeat: r.meBeat === true,
+    diwerty: r.diwerty === true,
     survival: { best: Number.isFinite(r.survival?.best) ? Math.max(0, Math.floor(r.survival!.best)) : 0 },
     oneD: loadOneD(r.oneD),
     threeD: loadThreeD(r.threeD),

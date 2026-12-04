@@ -1,5 +1,5 @@
 import { BOSS_TEAM, Game, TEAM_COLORS, type FighterSpec, type MatchResult } from '../game/game';
-import { achName, checkKey, grant, hasAch, hasKey, type AchievementId } from '../achievements';
+import { achName, checkKey, grant, hasAch, hasKey, skyjetOpen, type AchievementId } from '../achievements';
 import type { Fighter } from '../game/entities';
 import { PIGEON_WEAPON, SECRET_KINDS, isSecret, isXBoss, type BossKind, type PhylPhase, type SecretKind, type XBossKind } from '../game/types';
 import { resolveHat } from '../game/hats';
@@ -20,6 +20,8 @@ import { go, register } from './router';
 import { afterWave, livesOf, outbreakInfo, outbreakTitle } from './outbreak';
 import { RUSH } from '../game/oct22';
 import { phylMapFor } from '../game/phyl';
+import { SKY_FORTRESS } from '../game/dec04';
+import { DW } from '../game/diwerty';
 import { ME } from '../game/meBoss';
 import { KRAKEN } from '../game/kraken';
 import { goThroughPortal } from './portal';
@@ -51,6 +53,7 @@ function buildSpecs(match: MatchConfig): FighterSpec[] {
     // Beat wave 10 of The Outbreak: the Summoner brings a zombie ally too.
     zombie: save.data.zombieAlly,
     physi: save.data.phyl.done,
+    skyjet: skyjetOpen(),
   }));
 }
 
@@ -76,6 +79,7 @@ export function bossNames(): Record<BossKind, string> {
     phyl3: t('phyl3_name'),
     golem: t('golem_name'),
     me: localName(0),
+    diwerty: t('diwerty_name'),
   };
 }
 
@@ -83,6 +87,7 @@ export function bossNameFor(mode: Mode): string {
   if (isSecret(mode) || isXBoss(mode) || mode === 'mascot' || mode === 'cat' || mode === 'buffalo' || mode === 'pigeon') return bossNames()[mode];
   if (mode === 'outbreak') return t('obZombies');
   if (mode === 'phyl') return t('phyl_name');
+  if (mode === 'diwerty') return t('diwerty_name');
   if (mode === 'me') return localName(0);
   return t('boss_name');
 }
@@ -152,6 +157,7 @@ function bossKind(f: Fighter): BossKind {
   if (f.phyl) return f.phyl === 3 ? 'phyl3' : f.phyl === 2 ? 'phyl2' : 'phyl1';
   if (f.golem) return 'golem';
   if (f.me) return 'me';
+  if (f.diwerty) return 'diwerty';
   return f.secret ?? f.xboss ?? (f.mascot ? 'mascot' : f.cat ? 'cat' : f.buffalo ? 'buffalo' : f.fish ? 'fish' : f.pigeon ? 'pigeon' : 'boss');
 }
 
@@ -262,6 +268,8 @@ export function giveReward(r: RewardInfo): HTMLElement[] {
     ? PHYL_COINS[r.phylPhase ?? 1]
     : mode === 'me'
     ? ME.coins
+    : mode === 'diwerty'
+    ? DW.coins
     : isSecret(mode)
     ? SECRET_COINS[mode]
     : isXBoss(mode)
@@ -303,6 +311,10 @@ export function giveReward(r: RewardInfo): HTMLElement[] {
   // The boss with your name: beaten once = it's in Sandbox.
   const meNew = won && mode === 'me' && !save.data.meBeat;
   if (meNew) save.update((d) => (d.meBeat = true));
+  // Diwerty Diverty: beaten once = the Sky Fortress is a normal map, the Skyblade Jet is yours and he's in Sandbox.
+  const jetBefore = skyjetOpen();
+  const dwNew = won && mode === 'diwerty' && !save.data.diwerty;
+  if (dwNew) save.update((d) => (d.diwerty = true));
   // PHYLISHIEUS: phase 1 beaten = phase 2 next, phase 2 beaten = the final phase next.
   // The final phase beaten = the mode is gone, his map is a normal map and he (and his PHYSICERTAS) move to Sandbox.
   // A refight with the Tome Key pays the same, but doesn't move the story on.
@@ -326,6 +338,9 @@ export function giveReward(r: RewardInfo): HTMLElement[] {
   if (mode === 'survival') out.push(h('p', { class: 'treasure-got' }, `🛡️ ${t(survBest ? 'svNewBest' : 'svBest', { n: save.data.survival.best })}`));
   if (pigeonNew) out.push(h('p', { class: 'treasure-got' }, t('pigeonSandbox')));
   if (meNew) out.push(h('p', { class: 'treasure-got secret-got' }, `🪞 ${t('meSandbox', { name: localName(0) })}`));
+  if (dwNew) out.push(h('p', { class: 'treasure-got secret-got' }, `💠 ${t('dwBeatMap')}`));
+  // 20 achievements (or Diwerty Diverty beaten): the Skyblade Jet joins the Summoner, the Golden Pistol and Sandbox.
+  if (!jetBefore && skyjetOpen()) out.push(h('p', { class: 'treasure-got secret-got' }, `🛫 ${t('skyjetGot')}`));
   if (phylNext) out.push(h('p', { class: 'treasure-got secret-got' }, `📖 ${t(phylNext === 'done' ? 'phylGone3' : phylNext === 'phase3' ? 'phylPhase3Next' : 'phylPhase2Next')}`));
   out.push(...achLines(fresh));
   // Everything done: the Tome Key (PHYLISHIEUS refights and 1D).
@@ -351,6 +366,7 @@ export function resultTitle(r: Pick<MatchResult, 'mode' | 'winnerTeam' | 'winner
   if (r.mode === 'phyl') return r.winnerTeam === BOSS_TEAM ? t('phylWon') : t('phylDefeated');
   if (r.mode === 'survival') return t('svOver');
   if (r.mode === 'me') return t(r.winnerTeam === BOSS_TEAM ? 'secretWon' : 'secretDefeated', { name: localName(0) });
+  if (r.mode === 'diwerty') return t(r.winnerTeam === BOSS_TEAM ? 'secretWon' : 'secretDefeated', { name: t('diwerty_name') });
   if (r.mode === 'buffalo') return r.winnerTeam === BOSS_TEAM ? t('buffaloWon') : t('buffaloDefeated');
   if (r.mode === 'pigeon') return t('pigeonDefeated');
   if (r.mode === 'rush') return t(r.winnerTeam === BOSS_TEAM ? 'rushLost' : 'rushWon');
@@ -368,6 +384,7 @@ export function matchTrack(game: Game): TrackId {
   const secret = game.bosses.find((b) => b.secret && b.team !== 0)?.secret ?? game.bosses.find((b) => b.secret)?.secret;
   if (secret) return secret;
   if (game.phy) return 'phyl';
+  if (game.mode === 'diwerty' || game.bosses.some((b) => b.diwerty)) return 'diwerty';
   if (game.mode === 'pigeon' || game.bosses.some((b) => b.pigeon)) return 'pigeon';
   if (game.mode === 'outbreak') return 'outbreak';
   if (game.mode === 'infection') return 'infect';
@@ -386,7 +403,7 @@ register('play', (root, { match, fromEditor }) => {
   // PHYLISHIEUS: always in The Forbidden Tome Keep.
   // PHYLISHIEUS: the story phase, or the one picked for a Tome Key refight.
   const phylPhase = (save.data.phyl.done && hasKey() ? match.phylPhase : undefined) ?? save.data.phyl.phase;
-  const map = fromEditor ?? (match.mode === 'outbreak' ? OUTBREAK_MAP : match.mode === 'infection' ? INFECTION_MAP : match.mode === 'phyl' ? phylMapFor(phylPhase) : allMaps(save.data.customMaps).find((m) => m.id === match.mapId) ?? allMaps([])[0]);
+  const map = fromEditor ?? (match.mode === 'outbreak' ? OUTBREAK_MAP : match.mode === 'infection' ? INFECTION_MAP : match.mode === 'phyl' ? phylMapFor(phylPhase) : match.mode === 'diwerty' ? SKY_FORTRESS : allMaps(save.data.customMaps).find((m) => m.id === match.mapId) ?? allMaps([])[0]);
   let paused = false;
   let game!: Game;
   let startCoins = 0;

@@ -3,7 +3,7 @@ import { allMaps } from '../game/maps';
 import { BEACH_MAP, BEACH_MODES, PIGEON_MAX, SECRET_KINDS, isBossMode, isSecret, isXBoss, type SecretKind, type Difficulty, type MapDef, type MatchConfig, type Mode, type SlotConfig } from '../game/types';
 import { GUARDIAN_MAPS } from '../game/maps';
 import { HATS } from '../game/hats';
-import { ACHIEVEMENTS, achDoneCount, hasAch, hasKey, meOpen, phylLocked, phylOpen } from '../achievements';
+import { ACHIEVEMENTS, DW_NEEDS, achDoneCount, dwOpen, hasAch, hasKey, meOpen, phylLocked, phylOpen } from '../achievements';
 import type { PhylPhase } from '../game/types';
 import { WEAPONS } from '../game/weapons';
 import { t, teamName, type Key } from '../i18n';
@@ -172,7 +172,7 @@ register('lobby', (root, arg) => {
   if (arg?.mapId) m.mapId = arg.mapId;
   if (!maps.some((x) => x.id === m.mapId)) m.mapId = 'arena';
   m.bosses = Math.max(1, Math.min(MAX_BOSSES, m.bosses ?? 1));
-  if (m.mode === 'sandbox' || m.mode === 'outbreak' || (m.mode === 'buffalo' && !hasAch('buffalo')) || (isSecret(m.mode) && !save.data.secrets.includes(m.mode)) || (m.mode === 'phyl' && !phylCan()) || (m.mode === 'me' && !meOpen()) || isFunMode(m.mode)) m.mode = 'ffa';
+  if (m.mode === 'sandbox' || m.mode === 'outbreak' || (m.mode === 'buffalo' && !hasAch('buffalo')) || (isSecret(m.mode) && !save.data.secrets.includes(m.mode)) || (m.mode === 'phyl' && !phylCan()) || (m.mode === 'me' && !meOpen()) || (m.mode === 'diwerty' && !dwOpen()) || isFunMode(m.mode)) m.mode = 'ffa';
   if (arg?.mode && (arg.mode !== 'phyl' || phylCan())) m.mode = arg.mode;
   // PHYLISHIEUS refights (Tome Key): phase 1 to start with.
   const refight = save.data.phyl.done && hasKey();
@@ -197,6 +197,7 @@ register('lobby', (root, arg) => {
     if (m.mode === 'mascot' && !mascotUnlocked(save.data.owned)) return t('mascotLocked', mascotProgress(save.data.owned));
     if (m.mode === 'buffalo' && !hasAch('buffalo')) return t('buffaloLocked');
     if (m.mode === 'phyl' && !phylCan()) return t('hint.phyl', { total: ACHIEVEMENTS.length });
+    if (m.mode === 'diwerty' && !dwOpen()) return t('hint.diwerty');
     // The boss with your name: just you (one player, no bots).
     if (m.mode === 'me') return m.slots.length === 1 && m.slots[0].kind === 'human' ? '' : t('meSolo');
     if (m.mapId === BEACH_MAP && !BEACH_MODES.includes(m.mode)) return t('beachOnly');
@@ -392,6 +393,10 @@ register('lobby', (root, arg) => {
           phylCan() ? modeBtn('phyl', refight ? '🗝️' : '📖') : null,
           // After PHYLISHIEUS's final phase: a boss with your own name.
           meOpen() ? modeBtn('me', '🪞') : null,
+          // Diwerty Diverty: ??? until the three secret bosses are beaten.
+          dwOpen()
+            ? modeBtn('diwerty', '💠')
+            : h('button', { class: 'seg locked', onclick: () => toast(`${t('hint.diwerty')} (${DW_NEEDS.filter(hasAch).length}/${DW_NEEDS.length})`) }, `🔒 💠 ???`),
           phylLocked()
             ? h('button', { class: 'seg locked', onclick: () => toast(`${t('hint.phyl', { total: ACHIEVEMENTS.length })} (${achDoneCount()}/${ACHIEVEMENTS.length})`) }, `🔒 ???`)
             : null,
@@ -399,6 +404,7 @@ register('lobby', (root, arg) => {
         m.mode === 'survival' ? h('small', { class: 'muted' }, `🛡️ ${t('svBest', { n: save.data.survival.best })}`) : null,
         h('p', { class: 'muted' }, t(`${m.mode}Desc` as Key, m.mode === 'me' ? { name: localName(0) } : undefined)),
         m.mode === 'me' ? h('small', { class: 'muted' }, `🪙🏆 ${t('meReward')}`) : null,
+        m.mode === 'diwerty' ? h('small', { class: 'muted' }, `🪙🏆 ${t('dwReward')}`) : null,
         m.mode === 'phyl' && refight
           ? h(
               'div',
@@ -446,6 +452,8 @@ register('lobby', (root, arg) => {
       // Stickman Infection is always in its own big town.
       m.mode === 'infection'
         ? h('section', {}, h('h3', {}, `${t('map')}: ${t('m.town')}`), h('small', { class: 'muted' }, t('infMapNote')))
+        : m.mode === 'diwerty'
+        ? h('section', {}, h('h3', {}, `${t('map')}: ${t('m.skyfortress')}`), h('small', { class: 'muted' }, t('dwMapNote')))
         : m.mode === 'phyl'
         ? h('section', {}, h('h3', {}, `${t('map')}: ${t(phase() === 3 ? 'm.phylfinal' : 'm.tomekeep')}`), h('small', { class: 'muted' }, t(phase() === 3 ? 'phylFinalMapNote' : 'phylMapNote')))
         : h(
