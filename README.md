@@ -38,7 +38,7 @@ Play has two tabs: **⚔️ Battle** (Free For All, Teams, 3 Lives, King of the 
 - **The Pigeon:** a giant pigeon with 500,000 HP. Everyone gets a Shotgun (the weapon picker is locked) and you can bring up to 30 players and bots. The pigeon hovers, then dives and pecks one fighter at a time: one peck is a KO. Knocked out fighters come back after 3 seconds, and there is no time limit, so the match only ends when the pigeon goes down. It has its own looping chiptune theme. Beating it gives **5,000 coins** every time, the **Bird Down** achievement, and adds the pigeon to Sandbox. Offline only.
 
 - **Jay mhuay:** a giant girl boss (ponytail, bow and a polka-dot dress) with 20,000 HP and 30 damage a hit. **Throw Macaroni** (every 6 s): 40 damage, then burns for 1 a second for 10 seconds. **Fried Rice with Crabs** (every 10 s): a box for 60 that bursts open where it lands. Beating her gives **1,500 coins** every time, and the first win gives **Jay's Lunch Box** (the same two skills taking turns, at half strength). She is in Sandbox too.
-- **"." (the dot boss):** every boss in one, with **3 hearts** instead of HP. The fight goes in turns, and it always goes first: on its turn it throws 5 to 8 attacks in a row, each one borrowed from another boss (the Boss's thunder, Grandfather Cat's soup, the Mascot's smash, Buffalo's charge, Fishy's trident, the Pigeon's dive, the Snow Queen, Tide King, Ancient Guardian, the Elephant's spray, the Scarecrow, Robo Stick, Jay mhuay's macaroni and fried rice, PHYLISHIEUS's falling fire and the Kraken's slam over a marked zone), and nothing can hurt it. Then it gets tired and sinks to the ground: **your turn** (7 seconds). The first hit takes one heart and its turn starts again. The third hit beats it (**+3,000 coins** every time). It is in Sandbox too.
+- **"." (the dot boss):** every boss in one: a giant black stickman (since December 4 it walks and jumps on the ground instead of flying) with **10 hearts** instead of HP. The fight goes in turns, and it always goes first: on its turn it walks after you, swings at you up close and throws 6 to 9 attacks in a row, each one borrowed from another boss (the Boss's thunder, Grandfather Cat's soup, the Mascot's smash, Buffalo's charge, Fishy's trident, the Pigeon's dive (a charge along the ground), the Snow Queen, Tide King, Ancient Guardian, the Elephant's spray, the Scarecrow, Robo Stick, Jay mhuay's macaroni and fried rice, PHYLISHIEUS's falling fire and the Kraken's slam over a marked zone), getting faster as it loses hearts, and nothing can hurt it. Then it gets tired and stands still: **your turn** (5 seconds). The first hit takes one heart and its turn starts again. The tenth hit beats it (**+3,000 coins** every time). It is in Sandbox too.
 
 - **Secret bosses:** there are secret bosses hidden in the game. They show as locked **🔒 ???** buttons in Play; tap one (or read the **Secret boss hints** box) for a hint on how to unlock it, with your progress where it can be counted. When you meet the conditions, they show up as new modes in Play (and online, when the host has them).
 
@@ -82,12 +82,13 @@ Winning gives 3–5 coins. When bots or the boss win, you get 1 coin. Beating th
 | Shotgun | 600 | A blast of pellets, cooldown 2 seconds. Up close (about one stickman away) it does 180, from far away 90 |
 | Pistol | 150 | Shoots nerf bullets for 10 damage. 1 second between shots, and after 5 shots it reloads for 3 seconds |
 | 67 Gun | 500 | One shot for 100 damage, cooldown 10 seconds |
-| Summoner | 5,000 | Calls 3 cats, 3 fish and 3 snowmen (all weaker than normal), the Recall Memory boss, and a spear soldier (300 HP, hits for 20). Since November 12 it also calls 2 ghost clones (100 HP) and 10 betta fish (80 HP, twice a Summoner fish, and bite for 6, half a Summoner fish). Since November 21 it also calls 3 pistol soldiers and the Aircraft, and since November 28 the Mini, Red and Green Aircraft. In the game its description just says "Uhhh guess it." |
+| Summoner | 5,500 | Calls 3 cats, 3 fish and 3 snowmen (all weaker than normal), the Recall Memory boss, and a spear soldier (300 HP, hits for 20). Since November 12 it also calls 2 ghost clones (100 HP) and 10 betta fish (80 HP, twice a Summoner fish, and bite for 6, half a Summoner fish). Since November 21 it also calls 3 pistol soldiers and the Aircraft, since November 28 the Mini, Red and Green Aircraft, and since December 4 the Skyblade Jet (once it's unlocked). In the game its description just says "Uhhh guess it." |
+| Amidst Sword | Free | A green crystal sword: 30 a hit. Its skill (6 s cooldown) sends a wave of 5 crystal spikes bursting out of the ground in front of you, 55 a spike |
 | Blindfold | Free | 30 a hit. Throw the blindfold (60): it lands on their head and they fall asleep until somebody hits them (5 seconds at most) |
-| Ghost Sword | 1,200 | For sale once you own the Sword and the Fire Sword. Just like the Sword (30 a hit, Dash Slash). Passive, once a match: when you go down you come back as a see-through ghost with 250 HP (+10 for every KO you made before that), and 2 ghost clones of you (100 HP each, with Ghost Swords) come to help |
-| Golden Pistol | 1,100 | Drag the joystick to aim and it fires on its own toward where you aim (10 a bullet, the Pistol's damage, about 3 a second). Let go for **Squad Up** (25 s cooldown): 3 pistol soldiers and 3 spear soldiers (500 HP each), your 2 ghost clones, a Clone, **Aircraft 07** and the **Mini, Red and Green Aircraft** (see below) |
+| Ghost Sword | 1,000 | Free once you own the Sword, the Fire Sword and the Brick Sword (or buy it any time). Just like the Sword (30 a hit, Dash Slash). Passive, once a match: when you go down you come back as a see-through ghost with 250 HP (+10 for every KO you made before that), and 2 ghost clones of you (100 HP each, with Ghost Swords) come to help |
+| Golden Pistol | 1,500 | Drag the joystick to aim and it fires on its own toward where you aim (10 a bullet, the Pistol's damage, about 3 a second). Let go for **Squad Up** (25 s cooldown): 3 pistol soldiers and 3 spear soldiers (500 HP each), your 2 ghost clones, a Clone, **Aircraft 07** and the **Mini, Red and Green Aircraft** (see below), and the **Skyblade Jet** once it's unlocked |
 | Brick Sword | 1,000 | A LEGO sword: 30 a hit, like the Sword. Its skill is a dash, and when the dash hits someone a **brick wall** goes up between you (5 s cooldown). Enemies can't get past the wall or shoot through it; you and your team walk right through. It falls apart after 5 seconds |
-| Spear of Bravery | 800 | Calls 3 spear soldiers (300 HP each, half-strength spears) |
+| Spear of Bravery | 600 | Calls 3 spear soldiers (300 HP each, half-strength spears) |
 | Frying Pan | 300 | BONK: 40 damage and the enemy sees stars for 1.5 seconds |
 | Water Gun | 200 | Sprays water that pushes enemies far away (6 a drop) |
 | Bubble Wand | 350 | Traps an enemy in a bubble. They float up, then it pops for 30 |
@@ -248,13 +249,26 @@ Since November 28 the pilots look like Potter's LEGO pieces: a round yellow stud
 
 ### The Mini, Red and Green Aircraft
 
-Three more LEGO aircraft (from Potter's builds), each with its own LEGO pilot already sitting on it. They come from the Summoner and the Golden Pistol, and they are helpers in Sandbox. When one goes down it blows up like Aircraft 07 (the Mini one's blast does no damage), the wreck falls down the map, and its pilot always gets out.
+Three more LEGO aircraft (from Potter's builds), each with its own LEGO pilot already sitting on it. They come from the Summoner and the Golden Pistol, and they are helpers in Sandbox. When one goes down it blows up like Aircraft 07 (the Mini one's blast does no damage), the wreck falls down the map, and only its one pilot gets out (Aircraft 07 keeps its own 50% / 25% chances for its two pilots).
 
 | Aircraft | HP | What it does | Pilot |
 |---|---|---|---|
-| Mini Aircraft | 30 | Super fast. Zips around its target in circles and fires harmless shots from the gun on its back. Whoever gets hit goes after it for a while (it is the distraction). | 10 HP, red flower body, no damage (its shots distract too) |
+| Mini Aircraft | 30 | Super fast. Zips around its target in circles and fires harmless shots from the gun on its back. Whoever gets hit goes after it for a while (it is the distraction). | 10 HP, red head and green body, no damage (its shots distract too) |
 | Red Aircraft | 700 | Very fast, no gun. **Explosions can't hurt it.** It flies nose first into enemies and stabs them with its front spikes (20), pulls back and goes again. | 50 HP, grey head and brown body, hits for 2 |
 | Green Aircraft | 900 | Slow. Crashes into enemies for 40, and takes 20 itself each time. | 30 HP, yellow head and brown body, a bullet for 2 every 10 s |
+
+### The Skyblade Jet
+
+A sleek white and navy jet with glowing blue lines and no pilot: it flies itself. It unlocks when you have **20 achievements** or beat **DIWERTY DIVERTY**, and then it comes with the Summoner and the Golden Pistol and is a Sandbox helper. 800 HP, the fastest aircraft. **Quick Boost** (every 4 s): a dash straight through enemies, 30 each. **Air Strike** (every 6 s): 3 missiles from above, 35 each with a small blast. When it goes down it blows up like the other aircraft (no pilot to get out).
+
+## DIWERTY DIVERTY and the Sky Fortress
+
+The blue boss of the sky (Play, Bosses tab). He shows as 🔒 ??? until you have beaten all three secret bosses (the Snow Queen, the Tide King and the Ancient Guardian). He is always fought on the **Sky Fortress**, a Large floating fortress above the clouds (fall off and you're out).
+
+- 40,000 HP. Like PHYLISHIEUS, he floats high over the fortress where nothing can hurt him, dropping **crystal spikes** from the sky (70, their shadow warns you), firing **plasma beams** (110, a dashed line warns you), sending **homing plasma orbs** (35) and cracking **crystal waves** along the deck (60, jump over them).
+- After about 18 seconds he gets **tired** and comes down to the deck for **10 seconds**: that's the only time you can hit him.
+- At half HP he gets angry: his attacks come faster and once a round a **plasma sweep** turns across the whole deck (120).
+- Beat him: +15,000 coins, the Sky Fortress becomes a normal map for good, the Skyblade Jet is yours, and he moves to Sandbox (one at a time). Offline only.
 
 **Fish on the beach:** Summoner fish and betta fish that fall off a beach map (the Beach and the Pirate Ship) don't get hurt: they swim back up.
 

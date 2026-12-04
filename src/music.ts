@@ -42,7 +42,9 @@ export type TrackId =
   | 'tide'
   | 'guardian'
   | 'tome'
-  | 'phyl';
+  | 'phyl'
+  | 'skyfort'
+  | 'diwerty';
 
 interface TrackDef {
   bpm: number;
@@ -142,6 +144,10 @@ const TRACKS: Record<TrackId, TrackDef> = {
   // 1D: tiny and plain, one note at a time
   oneD: { bpm: 112, root: 60, scale: PENTA, chords: [0, 0, 4, 4], lead: 'square', bass: 'square', arp: null, drums: ['k...s...k...s...', 'k...s...k.k.s...'], busy: 0.35, bassRhythm: 'x...x...x...x...', seed: 229 },
   // PHYLISHIEUS: a huge, fast, scary final boss theme
+  // The Sky Fortress: wide and floating, high above the clouds
+  skyfort: { bpm: 118, root: 57, scale: LYDIAN, chords: [0, 4, 5, 3], lead: 'triangle', bass: 'sine', arp: 'sine', drums: ['k.......s.......', 'k...h...s...h.h.'], busy: 0.45, bassRhythm: 'x.......x...x...', seed: 233, leadOct: 1 },
+  // DIWERTY DIVERTY: the second-scariest boss theme, cold and electric
+  diwerty: { bpm: 170, root: 52, scale: HARM, chords: [0, 5, 3, 4, 0, 5, 6, 4], lead: 'square', bass: 'sawtooth', arp: 'sawtooth', drums: [DRIVE, 'k.hks.hkk.hks.hs'], busy: 0.85, bassRhythm: 'x.xxx.xxx.xxx.xx', seed: 239, vol: 1.05, rock: true },
   phyl: { bpm: 184, root: 50, scale: PHRYG, chords: [0, 1, 0, 6, 0, 1, 5, 4], lead: 'sawtooth', bass: 'sawtooth', arp: 'square', drums: [DRIVE, 'k.hks.hkk.hksts.'], busy: 0.9, bassRhythm: 'xxxxxxxxxxxxxxxx', seed: 89, vol: 1.1, rock: true },
 };
 

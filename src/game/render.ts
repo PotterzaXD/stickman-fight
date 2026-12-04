@@ -24,9 +24,10 @@ import { drawCrashGround, drawCrashSky, drawNov05Deco, drawNov05Hud, drawSurviva
 import { drawNov05Over, drawNov05Projectile, drawNov05Weapon } from './nov05Draw';
 import { drawKrakenBack, drawKrakenFront } from './krakenDraw';
 import { drawJayDress, drawJayHead, drawJayProjectile, drawJayWeapon } from './jayDraw';
-import { drawDot, drawDotWorld } from './dotDraw';
+import { drawDotWorld } from './dotDraw';
 import { drawGoldPistol, drawNov21Helper, drawNov21Projectile, drawWrecks } from './nov21Draw';
 import { drawBrickSword, drawBrickWalls, drawLegoProp, drawNov28Helper, drawNov28Projectile } from './nov28Draw';
+import { drawAmidst, drawAmidstSpikes, drawDec04Helper, drawDec04Projectile, drawDiwerty, drawDiwertyWorld, drawDotCore, drawDotOver, drawSkyFortBack, drawSkyFortDeco, drawSkyFortFront } from './dec04Draw';
 import { drawNov12Over, drawNov12Projectile, drawNov12Weapon } from './nov12Draw';
 import { drawOct30Helper, drawOct30Over, drawOct30Projectile, drawOct30Weapon, drawWarps } from './oct30Draw';
 import { clipAboveGround, drawCastle, drawToy, drawToyProjectile, drawToyWeapon, drawWall, swingArm, walkLegs } from './toys';
@@ -179,7 +180,7 @@ export function drawBackground(ctx: Ctx, map: MapDef, vw: number, vh: number, ca
       ctx.arc(fx, fy, 8 + ph * 60, 0, Math.PI * 2);
       ctx.fill();
     }
-  } else if (!drawExtraDeco(ctx, th.deco, vw, vh, par, time) && !drawCritterDeco(ctx, th.deco, vw, vh, par, time) && !drawMonsterDeco(ctx, th.deco, vw, vh, par, time) && !drawGadgetDeco(ctx, th.deco, vw, vh, par, time) && !drawTreatDeco(ctx, th.deco, vw, vh, par, time) && !drawFunDeco(ctx, th.deco, vw, vh, par, time) && !drawPhylDeco(ctx, th.deco, vw, vh, par, time) && !drawNov05Deco(ctx, th.deco, vw, vh, par, time)) {
+  } else if (!drawExtraDeco(ctx, th.deco, vw, vh, par, time) && !drawCritterDeco(ctx, th.deco, vw, vh, par, time) && !drawMonsterDeco(ctx, th.deco, vw, vh, par, time) && !drawGadgetDeco(ctx, th.deco, vw, vh, par, time) && !drawTreatDeco(ctx, th.deco, vw, vh, par, time) && !drawFunDeco(ctx, th.deco, vw, vh, par, time) && !drawPhylDeco(ctx, th.deco, vw, vh, par, time) && !drawNov05Deco(ctx, th.deco, vw, vh, par, time) && !drawSkyFortDeco(ctx, th.deco, vw, vh, par, time)) {
     for (let i = 0; i < 40; i++) {
       const x = ((hash(i) * vw - par) % vw + vw) % vw;
       const y = vh - (((hash(i + 7) * vh + time * (40 + hash(i) * 60)) % vh) + vh) % vh;
@@ -409,6 +410,8 @@ export function drawPlatforms(ctx: Ctx, map: MapDef, time = 0, glassT?: number[]
   }
   // Tower of Doom's wall and the Plane's body.
   drawNov05MapBack(ctx, map, time);
+  // The Sky Fortress's keep, towers and floating hull.
+  drawSkyFortBack(ctx, map, time);
   // The Portal map's portal, behind everyone.
   for (const p of purplePortals(map)) drawPortal(ctx, p, time);
   for (const [i, p] of map.platforms.entries()) {
@@ -443,6 +446,7 @@ export function drawPlatforms(ctx: Ctx, map: MapDef, time = 0, glassT?: number[]
       ctx.stroke();
     }
   }
+  drawSkyFortFront(ctx, map, time);
   // The Castle Gate: the players' castle on top of its big wall.
   if (map.deco === 'castle') {
     const keep = map.platforms.find((p) => p.kind === 'wall' && p.w > 200);
@@ -944,6 +948,12 @@ export function drawWeaponShape(ctx: Ctx, id: WeaponId, len: number, s: number, 
       break;
     case 'bricksword':
       drawBrickSword(ctx, len, s, ready);
+      break;
+    case 'amidst':
+      drawAmidst(ctx, len, s, ready, performance.now() / 1000);
+      break;
+    case 'dotcore':
+      drawDotCore(ctx, len, s);
       break;
     case 'goldpistol':
       drawGoldPistol(ctx, len, s, ready, performance.now() / 1000);
@@ -1797,7 +1807,13 @@ function drawFighter(ctx: Ctx, f: Fighter, time: number) {
 
 function drawFighterBody(ctx: Ctx, f: Fighter, time: number) {
   if (f.phyl) return drawPhyl(ctx, f, time);
-  if (f.dot) return drawDot(ctx, f, time);
+  if (f.diwerty) return drawDiwerty(ctx, f, time);
+  // The "." boss: a giant black stickman, with its aura and hearts on top.
+  if (f.dot) {
+    drawStanding(ctx, f, time);
+    drawDotOver(ctx, f, time);
+    return;
+  }
   // The Kraken is drawn with the map (krakenDraw.ts).
   if (f.kraken) return;
   // Knocked flat by a pie (or the Rolling Pin): the whole stickman lies on the ground, head first.
@@ -2220,7 +2236,7 @@ function drawSnowman(ctx: Ctx, m: Snowman) {
 }
 
 function drawProjectile(ctx: Ctx, p: Projectile, time: number) {
-  if (drawExtraProjectile(ctx, p, time) || drawCritterProjectile(ctx, p, time) || drawMonsterProjectile(ctx, p, time) || drawGadgetProjectile(ctx, p, time) || drawToyProjectile(ctx, p, time) || drawTreatProjectile(ctx, p) || drawOct30Projectile(ctx, p, time) || drawNov05Projectile(ctx, p) || drawJayProjectile(ctx, p) || drawNov12Projectile(ctx, p, time) || drawNov21Projectile(ctx, p) || drawNov28Projectile(ctx, p)) return;
+  if (drawExtraProjectile(ctx, p, time) || drawCritterProjectile(ctx, p, time) || drawMonsterProjectile(ctx, p, time) || drawGadgetProjectile(ctx, p, time) || drawToyProjectile(ctx, p, time) || drawTreatProjectile(ctx, p) || drawOct30Projectile(ctx, p, time) || drawNov05Projectile(ctx, p) || drawJayProjectile(ctx, p) || drawNov12Projectile(ctx, p, time) || drawNov21Projectile(ctx, p) || drawNov28Projectile(ctx, p) || drawDec04Projectile(ctx, p)) return;
   switch (p.kind) {
     case 'nerf': {
       // Foam dart: blue body, orange tip
@@ -2639,6 +2655,7 @@ export function renderGame(g: Game, ctx: Ctx, vw: number, vh: number, dpr: numbe
   if (g.map.warps?.length) drawWarps(ctx, g.map.warps, g.time);
   for (const s of g.iceSpikes) drawIceSpike(ctx, s);
   drawBrickWalls(ctx, g);
+  drawAmidstSpikes(ctx, g);
   // King of the Hill: the zone, in the colour of whoever holds it alone.
   if (g.hill) drawHill(ctx, g.hill.x, g.hill.y, g.hill.w, g.hill.holder === null ? null : g.fighters.find((f) => f.team === g.hill!.holder)?.color ?? null, g.time);
 
@@ -2658,7 +2675,7 @@ export function renderGame(g: Game, ctx: Ctx, vw: number, vh: number, dpr: numbe
       continue;
     }
     // Chicks, the Chicken, the little pigeon, skeletons (a pile of bones when beaten) and the dog (asleep).
-    if (drawCritter(ctx, c, g.time) || drawMonster(ctx, c, g.time) || drawGadget(ctx, c, g.time) || drawToy(ctx, c, g.time) || drawTreat(ctx, c, g.time) || drawOct30Helper(ctx, c, g.time) || drawPhylHelper(ctx, c, g.time) || drawNov21Helper(ctx, c, g.time) || drawNov28Helper(ctx, c, g.time)) continue;
+    if (drawCritter(ctx, c, g.time) || drawMonster(ctx, c, g.time) || drawGadget(ctx, c, g.time) || drawToy(ctx, c, g.time) || drawTreat(ctx, c, g.time) || drawOct30Helper(ctx, c, g.time) || drawPhylHelper(ctx, c, g.time) || drawNov21Helper(ctx, c, g.time) || drawNov28Helper(ctx, c, g.time) || drawDec04Helper(ctx, c, g.time)) continue;
     if (!c.alive) continue;
     if (c.variant === 'sbsnow' || c.variant === 'fireally') {
       drawSbAlly(ctx, c, g.time);
@@ -2706,6 +2723,7 @@ export function renderGame(g: Game, ctx: Ctx, vw: number, vh: number, dpr: numbe
   if (g.ev) drawEventsWorld(ctx, g, g.time);
   if (g.phy) drawPhylWorld(ctx, g, g.time);
   drawDotWorld(ctx, g, g.time);
+  drawDiwertyWorld(ctx, g, g.time);
   for (const p of g.projectiles) drawProjectile(ctx, p, g.time);
   drawWrecks(ctx, g, g.time);
   for (const f of g.fighters) if (f.alive && f.jetT > 0) drawJet(ctx, f, g.time);

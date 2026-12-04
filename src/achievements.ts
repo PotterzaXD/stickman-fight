@@ -61,6 +61,12 @@ export function checkKey(): boolean {
 }
 /** The boss with your name: once PHYLISHIEUS's final phase is beaten. */
 export const meOpen = () => save.data.phyl.done;
+/** Diwerty Diverty (December 4): opens once the three secret bosses (Snow Queen, Tide King, Ancient Guardian) are all beaten. */
+export const DW_NEEDS: AchievementId[] = ['winterWarrior', 'oceanConqueror', 'forestProtector'];
+export const dwOpen = () => DW_NEEDS.every((id) => save.data.achievements.includes(id));
+/** The Skyblade Jet: 20 achievements, or beat Diwerty Diverty. */
+export const SKYJET_ACH = 20;
+export const skyjetOpen = () => save.data.diwerty || achHave() >= SKYJET_ACH;
 /** Locked: still shows as ??? (until the mode is gone). */
 export const phylLocked = () => achDoneCount() < ACHIEVEMENTS.length && !save.data.phyl.done;
 

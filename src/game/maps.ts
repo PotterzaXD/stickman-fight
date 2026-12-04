@@ -5,7 +5,7 @@ export interface Theme {
   sky: [string, string];
   plat: string;
   top: string;
-  deco: 'clouds' | 'stars' | 'snow' | 'embers' | 'space' | 'beach' | 'war' | 'jungle' | 'haunted' | 'candy' | 'farm' | 'graveyard' | 'inferno' | 'pirate' | 'desert' | 'stage' | 'portal' | 'kitchen' | 'dessert' | 'infect' | 'tome' | 'doom' | 'plane';
+  deco: 'clouds' | 'stars' | 'snow' | 'embers' | 'space' | 'beach' | 'war' | 'jungle' | 'haunted' | 'candy' | 'farm' | 'graveyard' | 'inferno' | 'pirate' | 'desert' | 'stage' | 'portal' | 'kitchen' | 'dessert' | 'infect' | 'tome' | 'doom' | 'plane' | 'skyfort';
   /** Gravity multiplier (space: low gravity, you jump higher and fall slower). */
   gravity?: number;
 }
@@ -35,10 +35,11 @@ export const THEMES: Record<ThemeId, Theme> = {
   tome: { sky: ['#0a0414', '#2d0f3f'], plat: '#3e2a1f', top: '#8e5cc4', deco: 'tome' },
   doom: { sky: ['#1b0f2a', '#5b2a2a'], plat: '#4e4a47', top: '#8d8278', deco: 'doom' },
   plane: { sky: ['#4fa8e8', '#d7f0ff'], plat: '#cfd8dc', top: '#eceff1', deco: 'plane' },
+  skyfort: { sky: ['#070d33', '#2b4aa8'], plat: '#1a2246', top: '#40c4ff', deco: 'skyfort' },
 };
 
 /** Append only (shared map links send the index). */
-export const THEME_IDS: ThemeId[] = ['day', 'sunset', 'night', 'snow', 'lava', 'space', 'beach', 'war', 'jungle', 'haunted', 'candy', 'farm', 'graveyard', 'inferno', 'pirate', 'desert', 'stage', 'portal', 'kitchen', 'dessert', 'infect', 'tome', 'doom', 'plane'];
+export const THEME_IDS: ThemeId[] = ['day', 'sunset', 'night', 'snow', 'lava', 'space', 'beach', 'war', 'jungle', 'haunted', 'candy', 'farm', 'graveyard', 'inferno', 'pirate', 'desert', 'stage', 'portal', 'kitchen', 'dessert', 'infect', 'tome', 'doom', 'plane', 'skyfort'];
 
 const P = (x: number, y: number, w: number, h = 24): Platform => ({ x, y, w, h });
 /** Special block: concrete, lava or glass. */

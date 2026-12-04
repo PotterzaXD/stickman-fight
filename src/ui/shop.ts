@@ -1,4 +1,6 @@
 import { WEAPONS } from '../game/weapons';
+
+const GHOST_NEEDS = ['sword', 'firesword', 'bricksword'];
 import { achName, grant } from '../achievements';
 import { t, type Key } from '../i18n';
 import { save } from '../save';
@@ -110,13 +112,16 @@ register('shop', (root) => {
       ...WEAPONS.filter((w) => w.special !== 'boss').map((w) => {
         const name = t(`w.${w.id}` as Key);
         const have = save.data.owned.includes(w.id);
-        const afford = save.data.coins >= w.price;
+        // The Ghost Sword is free once you own the Sword, the Fire Sword and the Brick Sword (or 1,000 coins).
+        const ghostFree = w.id === 'ghostsword' && GHOST_NEEDS.every((id) => save.data.owned.includes(id));
+        const price = ghostFree ? 0 : w.price;
+        const afford = save.data.coins >= price;
         const buy = async () => {
           if (!afford) return toast(t('notEnough'));
-          if (!(await confirmBox(t('confirmBuy', { name, price: w.price }), t('buy'), t('back')))) return;
-          if (save.data.coins < w.price) return toast(t('notEnough'));
+          if (price > 0 && !(await confirmBox(t('confirmBuy', { name, price }), t('buy'), t('back')))) return;
+          if (save.data.coins < price) return toast(t('notEnough'));
           save.update((d) => {
-            d.coins -= w.price;
+            d.coins -= price;
             if (!d.owned.includes(w.id)) d.owned.push(w.id);
           });
           sfx.coin();
@@ -138,10 +143,9 @@ register('shop', (root) => {
             : // The Zombie Card is for sale once you have beaten wave 10 of The Outbreak.
               w.id === 'sum_zombie' && !save.data.zombieAlly
             ? h('span', { class: 'badge' }, `🔒 ${t('zombieCardLocked')}`)
-            : // The Ghost Sword is for sale once you own the Sword and the Fire Sword.
-              w.id === 'ghostsword' && !(save.data.owned.includes('sword') && save.data.owned.includes('firesword'))
-            ? h('span', { class: 'badge' }, `🔒 ${t('ghostSwordLocked')}`)
-            : h('button', { class: `btn ${afford ? 'primary' : ''}`, onclick: buy }, `🪙 ${w.price}`),
+            : ghostFree
+            ? h('button', { class: 'btn primary', onclick: buy }, `🎁 ${t('ghostSwordFree')}`)
+            : h('div', { style: 'display:flex;flex-direction:column;gap:4px;align-items:center' }, h('button', { class: `btn ${afford ? 'primary' : ''}`, onclick: buy }, `🪙 ${w.price}`), w.id === 'ghostsword' ? h('small', { class: 'muted' }, t('ghostSwordHow')) : null),
         );
       }),
     );

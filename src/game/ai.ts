@@ -8,6 +8,7 @@ import { nov05BotSkill } from './nov05';
 import { jayBotSkill } from './jay';
 import { nov12BotSkill } from './nov12';
 import { miniPilotShoot, updateGreenAir, updateMiniAir, updateRedAir } from './nov28';
+import { updateSkyJet } from './dec04';
 import { gunSoldierShoot, nov21BotSkill, pilotShoot, updateAircraft } from './nov21';
 import { oct30BotSkill, oct30Helper, oct30Reach, oct30Speed } from './oct30';
 import type { Difficulty, Intent, Platform } from './types';
@@ -232,6 +233,10 @@ export class BotBrain {
         case 'ghostsword':
         case 'bricksword':
           if (Math.abs(dx) < 380 * s && Math.abs(dy) < 80 * s) angle = dx > 0 ? 0 : Math.PI;
+          break;
+        case 'amidst':
+          // The spike wave runs along the ground: use it when they're in front, on about the same level.
+          if (Math.abs(dx) < 430 * s && Math.abs(dy) < 90 * s) angle = dx > 0 ? 0 : Math.PI;
           break;
         case 'spear':
           if (dist < f.weapons[i].length * s * 2.4) angle = Math.atan2(dy, dx);
@@ -500,6 +505,7 @@ export function updateCat(c: Cat, dt: number, g: Game) {
   if (c.variant === 'miniair') return updateMiniAir(c, dt, g);
   if (c.variant === 'redair') return updateRedAir(c, dt, g);
   if (c.variant === 'greenair') return updateGreenAir(c, dt, g);
+  if (c.variant === 'skyjet') return updateSkyJet(c, dt, g);
   if (c.variant === 'ghost') return updateGhost(c, dt, g);
   // Ninjas blink next to whoever they are after.
   if (c.variant === 'ninja') ninjaBlink(c, dt, g);
