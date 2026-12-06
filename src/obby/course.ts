@@ -141,13 +141,14 @@ export function buildCourse(): Course {
         }
         case 'killrun': {
           // A long floor with kill-brick strips across it to jump over.
+          // Thin strips with plenty of floor between them.
           const strips = 2 + Math.floor(d * 1.5);
-          const len = 5 + strips * 3.6;
+          const len = 5 + strips * 5.5;
           const z0 = cz - gap * 0.6;
           slab(cx, cy, z0, 4, len);
           for (let s = 0; s < strips; s++) {
-            const zz = z0 - 4 - s * 3.6;
-            add({ x: cx, y: cy + 0.15, z: zz, hx: 2.05, hy: 0.3, hz: 0.8 + d * 0.4, kind: 'kill', color: '#ff1744' });
+            const zz = z0 - 4 - s * 5.5;
+            add({ x: cx, y: cy + 0.1, z: zz, hx: 2.05, hy: 0.2, hz: 0.35 + d * 0.2, kind: 'kill', color: '#ff1744' });
           }
           break;
         }

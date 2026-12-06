@@ -10,7 +10,10 @@ const GRAV = 55;
 const JUMP = 17.5;
 const BOUNCE = 30;
 const SPEED = 11;
-const HX = 0.4;
+/** Half the stickman's width for walls and floors (about where its feet and arms are). */
+const HX = 0.28;
+/** Kill bricks only get you when your body really touches them. */
+const KILL_HX = 0.2;
 const HEIGHT = 2.6;
 const STEP = 1 / 120;
 const VANISH_AFTER = 0.7;
@@ -308,7 +311,7 @@ export class ObbyGame {
     // Touching a kill brick, or falling far below: back to the checkpoint.
     for (const rt of this.rts) {
       if (rt.b.kind !== 'kill') continue;
-      if (this.overlaps(rt.b, 0.05)) return this.die();
+      if (this.overlaps(rt.b, KILL_HX, -0.05)) return this.die();
     }
     const low = Math.min(this.course.low[this.stage] ?? 0, this.course.low[this.stage + 1] ?? 0);
     if (this.pos.y < low - 25) return this.die();
@@ -341,9 +344,9 @@ export class ObbyGame {
     return rt.b.kind !== 'kill' && !(rt.b.kind === 'vanish' && rt.gone > 0);
   }
 
-  private overlaps(b: Block, pad = 0) {
+  private overlaps(b: Block, hx = HX, pad = 0) {
     const p = this.pos;
-    return p.x + HX + pad > b.x - b.hx && p.x - HX - pad < b.x + b.hx && p.z + HX + pad > b.z - b.hz && p.z - HX - pad < b.z + b.hz && p.y + HEIGHT + pad > b.y - b.hy && p.y - pad < b.y + b.hy;
+    return p.x + hx + pad > b.x - b.hx && p.x - hx - pad < b.x + b.hx && p.z + hx + pad > b.z - b.hz && p.z - hx - pad < b.z + b.hz && p.y + HEIGHT + pad > b.y - b.hy && p.y - pad < b.y + b.hy;
   }
 
   private moveAxis(ax: 'x' | 'y' | 'z', d: number) {
