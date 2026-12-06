@@ -87,6 +87,7 @@ export const MELEE_FINISH: Partial<Record<WeaponId, Finish>> = {
   blanket: 'fling',
   bricksword: 'ragdoll',
   amidst: 'shatter',
+  prosword: 'ragdoll',
 };
 
 /** Finisher for a skill shot. */

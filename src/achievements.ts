@@ -38,7 +38,7 @@ export const ACHIEVEMENTS = [
 export const PHYL_BADGES = ['phylBeat1', 'phylBeat2', 'phylBeat3'] as const;
 export type BadgeId = (typeof PHYL_BADGES)[number];
 /** November 7 extras: they don't count toward the Tome Key (so nobody loses it), and stay ??? until you get them. */
-export const EXTRA_ACH = ['krakenBeat'] as const;
+export const EXTRA_ACH = ['krakenBeat', 'obbyDone'] as const;
 export type ExtraAchId = (typeof EXTRA_ACH)[number];
 export type AchievementId = (typeof ACHIEVEMENTS)[number] | BadgeId | ExtraAchId;
 /** Everything on the Achievements screen (the 28, the badges and the extras). */

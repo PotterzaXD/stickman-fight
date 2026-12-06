@@ -54,6 +54,7 @@ import { isAircraft } from './entities';
 import { GUN_SOLDIER, aircraftDown, aircraftWreck, callAircraft, goldAutoFire, nov21Hit, nov21Skill, nov21Splat, updateWrecks } from './nov21';
 import { BETTA, callGhostClones, ghostFade, ghostRevive, makeGhost, nov12Hit, nov12Skill, nov12Splat, updateNov12 } from './nov12';
 import { dotGuard, dotThink, initDot } from './dot';
+import { PRO_SWORD, ageDec06, proSlash } from './dec06';
 import { AMIDST, ageDec04, amidstSkill, callSkyJet, dec04Hit, dec04Splat, skyJetDown, updateDec04 } from './dec04';
 import { dwCanDie, dwGuard, makeDiwerty, updateDiwerty } from './diwerty';
 import { startSurvival, survivalWinner, updateSurvival, type SurvState } from './survival';
@@ -1639,6 +1640,8 @@ export class Game {
           ? POISON.hit
           : def.id === 'booger'
           ? BOOGER.dmg * f.dmgMult
+          : def.id === 'prosword'
+          ? PRO_SWORD.hit * f.dmgMult
           : def.damage * f.dmgMult * clamp(speed / 12, 0.5, 1.3);
         const h = f.hand(i);
         const tp = f.tip(i);
@@ -1685,6 +1688,13 @@ export class Game {
         this.play('throw');
         break;
       }
+      case 'prosword':
+        // The Pro Sword's Slash: the arm sweeps, and whoever is in front takes 70 (dec06.ts).
+        f.slashT = 0.3;
+        f.slashAngle = Math.abs(cos) < 0.15 ? (f.facing > 0 ? 0 : Math.PI) : cos > 0 ? 0 : Math.PI;
+        f.slashSlot = i;
+        proSlash(this, f, angle, PRO_SWORD.slash * m);
+        break;
       case 'amidst':
         // The Amidst Sword: a wave of 5 crystal spikes along the ground (dec04.ts).
         amidstSkill(this, f, angle, AMIDST.dmg * m);
@@ -3531,6 +3541,7 @@ export class Game {
     updateWrecks(this, dt);
     updateNov28(this, dt);
     ageDec04(this, dt);
+    ageDec06(this, dt);
     for (const p of this.particles) {
       p.vy += p.g * dt;
       p.x += p.vx * dt;

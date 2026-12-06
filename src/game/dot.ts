@@ -45,7 +45,7 @@ export const DOT_MOVES: { icon: string; name: string; w?: WeaponId; color: strin
   { icon: '❄️', name: 'Snow Queen', w: 'scepter', color: '#81d4fa' },
   { icon: '🌊', name: 'Tide King', w: 'kingtrident', color: '#0288d1' },
   { icon: '🌲', name: 'Ancient Guardian', w: 'vinestaff', color: '#7cb342' },
-  { icon: '🐘', name: 'Magical Elephant', color: '#b0bec5' },
+  { icon: '🐘', name: 'Elephant', color: '#b0bec5' },
   { icon: '🌾', name: 'Giant Scarecrow', w: 'pitchfork', color: '#c49a5a' },
   { icon: '🤖', name: 'Robo Stick', w: 'robocannon', color: '#78909c' },
   { icon: '🍝', name: 'Jay mhuay', w: 'macaroni', color: '#ec407a' },

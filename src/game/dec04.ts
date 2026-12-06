@@ -287,26 +287,35 @@ export function spikeRise(sp: Spike): number {
 const P = (x: number, y: number, w: number, h = 24): Platform => ({ x, y, w, h });
 const B = (kind: Platform['kind'], x: number, y: number, w: number, h = 24): Platform => ({ x, y, w, h, kind });
 
-/** Diwerty Diverty's home: a Large floating fortress above the clouds (see the picture). Fall off and you're out. */
+/** Diwerty Diverty's home: a Giant (4400 x 2400) floating fortress above the clouds (see the picture). Fall off and you're out. */
 export const SKY_FORTRESS: MapDef = {
   id: 'skyfortress',
   name: 'm.skyfortress',
-  w: 2200,
-  h: 1200,
+  w: 4400,
+  h: 2400,
   theme: 'skyfort',
   builtin: true,
   platforms: [
     // The great deck.
-    P(330, 860, 1540, 70),
+    P(400, 1800, 3600, 90),
     // The banner towers at both ends of the deck.
-    B('concrete', 340, 640, 90, 30),
-    B('concrete', 1770, 640, 90, 30),
-    // The two hover platforms.
-    P(470, 560, 300, 26),
-    P(1430, 560, 300, 26),
+    B('concrete', 420, 1560, 90, 30),
+    B('concrete', 3890, 1560, 90, 30),
+    // Hover platforms, low and high.
+    P(640, 1480, 340, 26),
+    P(3420, 1480, 340, 26),
+    P(1220, 1300, 320, 26),
+    P(2860, 1300, 320, 26),
+    P(820, 1080, 280, 26),
+    P(3300, 1080, 280, 26),
+    P(1500, 900, 260, 26),
+    P(2640, 900, 260, 26),
     // The keep's balcony and its roof.
-    P(930, 620, 340, 26),
-    B('concrete', 1010, 400, 180, 30),
+    P(2030, 1560, 340, 26),
+    B('concrete', 2110, 1340, 180, 30),
+    // Little floating islands off both ends.
+    P(60, 1620, 220, 30),
+    P(4120, 1620, 220, 30),
   ],
-  spawns: [520, 700, 880, 1320, 1500, 1680, 1060, 1140].map((x) => ({ x, y: 860 })),
+  spawns: [700, 1000, 1400, 1800, 2600, 3000, 3400, 3700].map((x) => ({ x, y: 1800 })),
 };

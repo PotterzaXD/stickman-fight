@@ -6,6 +6,8 @@ import { audio, midiHz, musicLevel, musicOut, noise } from './audio';
  * always sounds the same, and every mode, map theme and secret boss has its own.
  */
 export type TrackId =
+  | 'obby'
+  | 'adventure'
   | 'doom'
   | 'plane'
   | 'survival'
@@ -145,6 +147,9 @@ const TRACKS: Record<TrackId, TrackDef> = {
   oneD: { bpm: 112, root: 60, scale: PENTA, chords: [0, 0, 4, 4], lead: 'square', bass: 'square', arp: null, drums: ['k...s...k...s...', 'k...s...k.k.s...'], busy: 0.35, bassRhythm: 'x...x...x...x...', seed: 229 },
   // PHYLISHIEUS: a huge, fast, scary final boss theme
   // The Sky Fortress: wide and floating, high above the clouds
+  // December 6: Parkour Obby (bouncy and bright) and Stick Adventure (a gentle paper-world tune).
+  obby: { bpm: 146, root: 64, scale: MAJOR, chords: [0, 4, 5, 3], lead: 'square', bass: 'triangle', arp: 'triangle', drums: [BACK, 'k.hhs.h.k.h.s.hh'], busy: 0.7, bassRhythm: 'x.x...x.x.x...x.', seed: 241, leadOct: 1 },
+  adventure: { bpm: 104, root: 62, scale: MAJOR, chords: [0, 3, 4, 0], lead: 'triangle', bass: 'triangle', arp: 'sine', drums: ['k.....h.s.....h.', 'k...h...s...h.h.'], busy: 0.45, bassRhythm: 'x.....x.x.......', seed: 251, swing: 0.15 },
   skyfort: { bpm: 118, root: 57, scale: LYDIAN, chords: [0, 4, 5, 3], lead: 'triangle', bass: 'sine', arp: 'sine', drums: ['k.......s.......', 'k...h...s...h.h.'], busy: 0.45, bassRhythm: 'x.......x...x...', seed: 233, leadOct: 1 },
   // DIWERTY DIVERTY: the second-scariest boss theme, cold and electric
   diwerty: { bpm: 170, root: 52, scale: HARM, chords: [0, 5, 3, 4, 0, 5, 6, 4], lead: 'square', bass: 'sawtooth', arp: 'sawtooth', drums: [DRIVE, 'k.hks.hkk.hks.hs'], busy: 0.85, bassRhythm: 'x.xxx.xxx.xxx.xx', seed: 239, vol: 1.05, rock: true },

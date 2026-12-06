@@ -15,6 +15,7 @@ export type WeaponId = 'sword' | 'spear' | 'hammer' | 'bow' | 'boomerang' | 'bom
   | 'goldpistol'
   | 'bricksword'
   | 'amidst'
+  | 'prosword'
   | SummonCardId;
 
 /** Summon cards (October 30): one for every helper that had no weapon of its own to call it. */
@@ -195,6 +196,8 @@ export const WEAPONS: WeaponDef[] = [
   { id: 'goldpistol', price: 1500, length: 38, damage: 8, turn: 15, cooldown: 25, ranged: true },
   // November 28: the Brick Sword (LEGO). 30 a hit like the Sword; its dash builds a brick wall on a hit (5 s).
   { id: 'bricksword', price: 1000, length: 72, damage: 30, turn: 16, cooldown: 5, ranged: false },
+  // December 6: the Pro Sword, free for clearing all 50 stages of Parkour Obby. 50 a hit; Slash hits whoever is in front of you for 70.
+  { id: 'prosword', price: 0, length: 80, damage: 50, turn: 16, cooldown: 5, ranged: false, special: 'reward' },
   ...SUMMON_CARDS.map((c): WeaponDef => ({ id: c.id, price: c.price, length: 34, damage: 10, turn: 14, cooldown: c.cd, ranged: true })),
 ];
 
