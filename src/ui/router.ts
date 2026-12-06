@@ -32,6 +32,8 @@ export interface Routes {
   chefDay: undefined;
   oneD: undefined;
   threeD: undefined;
+  obby: undefined;
+  adventure: undefined;
   threeDPlay: { mode: 'ffa' | 'team' | 'boss' | 'cat' | 'mascot'; mapId: string; bots: number; difficulty: import('../game/types').Difficulty; bosses?: number };
 }
 
@@ -56,7 +58,7 @@ export function go<K extends keyof Routes>(name: K, ...arg: undefined extends Ro
   root.scrollTop = 0;
   const s = screens[name] as Screen<K>;
   // Menus play the title theme; Sandbox has its own. Matches pick their own music, and Stick Brawl has none.
-  if (name !== 'play' && name !== 'netplay' && name !== 'stickbrawl' && name !== 'worst2' && name !== 'arena' && name !== 'sf2' && name !== 'oneD' && name !== 'threeD' && name !== 'threeDPlay') playMusic(name === 'sandbox' ? 'sandbox' : 'menu');
+  if (name !== 'play' && name !== 'netplay' && name !== 'stickbrawl' && name !== 'worst2' && name !== 'arena' && name !== 'sf2' && name !== 'oneD' && name !== 'threeD' && name !== 'threeDPlay' && name !== 'obby' && name !== 'adventure') playMusic(name === 'sandbox' ? 'sandbox' : 'menu');
   sfx.transition();
   cleanup = s(root, arg[0] as Routes[K]);
 }

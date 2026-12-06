@@ -67,6 +67,8 @@ function merge(local: SaveData, remote: SaveData): SaveData {
     meBeat: local.meBeat || remote.meBeat,
     diwerty: local.diwerty || remote.diwerty,
     survival: { best: Math.max(local.survival.best, remote.survival.best) },
+    obby: { stage: Math.max(local.obby.stage, remote.obby.stage), done: local.obby.done || remote.obby.done },
+    adventure: { tutorial: local.adventure.tutorial || remote.adventure.tutorial },
     oneD: { ...newer.oneD, owned: Array.from(new Set([...local.oneD.owned, ...remote.oneD.owned])), wins: Math.max(local.oneD.wins, remote.oneD.wins) },
     threeD: { ...newer.threeD, owned: Array.from(new Set([...local.threeD.owned, ...remote.threeD.owned])), wins: Math.max(local.threeD.wins, remote.threeD.wins) },
     // Volume settings belong to this device.

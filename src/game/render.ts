@@ -28,6 +28,7 @@ import { drawDotWorld } from './dotDraw';
 import { drawGoldPistol, drawNov21Helper, drawNov21Projectile, drawWrecks } from './nov21Draw';
 import { drawBrickSword, drawBrickWalls, drawLegoProp, drawNov28Helper, drawNov28Projectile } from './nov28Draw';
 import { drawAmidst, drawAmidstSpikes, drawDec04Helper, drawDec04Projectile, drawDiwerty, drawDiwertyWorld, drawDotCore, drawDotOver, drawSkyFortBack, drawSkyFortDeco, drawSkyFortFront } from './dec04Draw';
+import { drawProSlashes, drawProSword } from './dec06Draw';
 import { drawNov12Over, drawNov12Projectile, drawNov12Weapon } from './nov12Draw';
 import { drawOct30Helper, drawOct30Over, drawOct30Projectile, drawOct30Weapon, drawWarps } from './oct30Draw';
 import { clipAboveGround, drawCastle, drawToy, drawToyProjectile, drawToyWeapon, drawWall, swingArm, walkLegs } from './toys';
@@ -948,6 +949,9 @@ export function drawWeaponShape(ctx: Ctx, id: WeaponId, len: number, s: number, 
       break;
     case 'bricksword':
       drawBrickSword(ctx, len, s, ready);
+      break;
+    case 'prosword':
+      drawProSword(ctx, len, s, ready, performance.now() / 1000);
       break;
     case 'amidst':
       drawAmidst(ctx, len, s, ready, performance.now() / 1000);
@@ -2656,6 +2660,7 @@ export function renderGame(g: Game, ctx: Ctx, vw: number, vh: number, dpr: numbe
   for (const s of g.iceSpikes) drawIceSpike(ctx, s);
   drawBrickWalls(ctx, g);
   drawAmidstSpikes(ctx, g);
+  drawProSlashes(ctx, g);
   // King of the Hill: the zone, in the colour of whoever holds it alone.
   if (g.hill) drawHill(ctx, g.hill.x, g.hill.y, g.hill.w, g.hill.holder === null ? null : g.fighters.find((f) => f.team === g.hill!.holder)?.color ?? null, g.time);
 

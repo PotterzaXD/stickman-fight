@@ -234,6 +234,10 @@ export class BotBrain {
         case 'bricksword':
           if (Math.abs(dx) < 380 * s && Math.abs(dy) < 80 * s) angle = dx > 0 ? 0 : Math.PI;
           break;
+        case 'prosword':
+          // Slash reaches whoever is right in front.
+          if (Math.abs(dx) < 230 * s && Math.abs(dy) < 120 * s) angle = dx > 0 ? 0 : Math.PI;
+          break;
         case 'amidst':
           // The spike wave runs along the ground: use it when they're in front, on about the same level.
           if (Math.abs(dx) < 430 * s && Math.abs(dy) < 90 * s) angle = dx > 0 ? 0 : Math.PI;

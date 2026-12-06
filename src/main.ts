@@ -29,6 +29,8 @@ import './ui/worst2';
 import './ui/outbreak';
 import './ui/versions';
 import './ui/funmodes';
+import './ui/obby';
+import './ui/adventure';
 import './ui/oneD';
 import './ui/threeD';
 import './ui/td';

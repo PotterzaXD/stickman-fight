@@ -46,6 +46,10 @@ export interface SaveData {
   diwerty: boolean;
   /** Survival (fun mode): the best wave reached. */
   survival: { best: number };
+  /** Parkour Obby (December 6): the stage you're on (1-50), and done once all 50 are cleared (the Pro Sword). */
+  obby: { stage: number; done: boolean };
+  /** Stick Adventure (December 6): the tutorial with Tutorial Dave is done. */
+  adventure: { tutorial: boolean };
   /** 1D: its own coins and weapons, separate from the normal game. */
   oneD: OneDSave;
   /** 3D mode (also opened by the Tome Key): its own coins and the weapons bought with them. */
@@ -192,6 +196,8 @@ function defaults(): SaveData {
     meBeat: false,
     diwerty: false,
     survival: { best: 0 },
+    obby: { stage: 1, done: false },
+    adventure: { tutorial: false },
     oneD: loadOneD(null),
     threeD: loadThreeD(null),
     clothes: [],
@@ -249,6 +255,8 @@ export function normalize(raw: unknown): SaveData {
     meBeat: r.meBeat === true,
     diwerty: r.diwerty === true,
     survival: { best: Number.isFinite(r.survival?.best) ? Math.max(0, Math.floor(r.survival!.best)) : 0 },
+    obby: { stage: Number.isFinite(r.obby?.stage) ? Math.max(1, Math.min(50, Math.floor(r.obby!.stage))) : 1, done: r.obby?.done === true },
+    adventure: { tutorial: r.adventure?.tutorial === true },
     oneD: loadOneD(r.oneD),
     threeD: loadThreeD(r.threeD),
     clothes: strs(r.clothes),
