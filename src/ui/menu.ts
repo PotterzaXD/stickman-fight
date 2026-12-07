@@ -32,6 +32,29 @@ export function coinChip() {
   return el;
 }
 
+/** The goodbye letter from Taratorn (top left of the main menu). Shown word for word, in English in both languages. */
+const LETTER = `To All Players,
+
+I am truly grateful to everyone who has played and supported this game.
+
+I have decided that I will no longer continue developing this game, as I am moving on to a new project called "Stick Adventure." This means there will be no more updates for this game.
+
+However, you are still welcome to continue playing it. The game will remain available, but please do not expect any new content or features in the future.
+
+Thank you all for being part of this journey. Your support means a lot to me.
+
+Sincerely,
+Taratorn`;
+
+export function showLetter() {
+  const wrap = h(
+    'div',
+    { class: 'modal-wrap' },
+    h('div', { class: 'modal letter' }, h('h2', {}, '✉️ Letter'), h('p', { class: 'letter-text' }, LETTER), h('button', { class: 'btn primary', onclick: () => wrap.remove() }, t('close'))),
+  );
+  document.body.append(wrap);
+}
+
 /** Who made the game. */
 export function showCredits() {
   const row = (role: string, name: string) => h('div', { class: 'credit-row' }, h('small', { class: 'muted' }, role), h('b', {}, name));
@@ -93,7 +116,7 @@ register('menu', (root) => {
     h(
       'div',
       { class: 'menu' },
-      h('div', { class: 'topbar' }, coinChip(), h('div', { class: 'spacer' }), account, h('button', { class: 'chip', onclick: shareGame }, `🔗 ${t('share')}`)),
+      h('div', { class: 'topbar' }, h('button', { class: 'chip letter-btn', onclick: showLetter }, '✉️ Letter'), coinChip(), h('div', { class: 'spacer' }), account, h('button', { class: 'chip', onclick: shareGame }, `🔗 ${t('share')}`)),
       h(
         'div',
         { class: 'menu-center' },
